@@ -72,25 +72,25 @@ const GEOMETRY_PRESETS: GeometryPreset[] = [
   {
     id: 'slant',
     label: '斜向拉伸',
-    desc: '经典斜向椭圆形变',
+    desc: '经典斜椭圆变形',
     mat: { a: 1.75, b: 0.85, c: 0.65, d: 1.45 },
   },
   {
     id: 'shear',
     label: '错切变形',
-    desc: '水平错切也能拆成旋转+拉伸+旋转',
+    desc: '错切也能拆成三步',
     mat: { a: 1, b: 0, c: 1.35, d: 1 },
   },
   {
     id: 'rot-scale',
     label: '旋转+缩放',
-    desc: '先拉伸再旋转 45°',
+    desc: '先拉伸再转 45°',
     mat: mulMat(rotMat(Math.PI / 4), { a: 2.1, b: 0, c: 0, d: 0.8 }),
   },
   {
     id: 'flat',
     label: '扁平压缩',
-    desc: '一个奇异值很大、另一个很小（低秩直觉！）',
+    desc: '一大一小奇异值（低秩）',
     mat: { a: 1.8, b: 0.9, c: 1.25, d: 0.8 },
   },
 ]
@@ -125,7 +125,7 @@ function getStepStageMeta(step: number): { index: 0 | 1 | 2 | 3; badge: string; 
     return {
       index: 0,
       badge: '初始状态 I',
-      desc: '单位圆与小狐狸尚未变形，注意圆内那对互相垂直的红绿输入主轴。',
+      desc: '单位圆尚未变形，留意圆内互相垂直的红绿主轴。',
       color: '#57534E',
     }
   }
@@ -133,7 +133,7 @@ function getStepStageMeta(step: number): { index: 0 | 1 | 2 | 3; badge: string; 
     return {
       index: 1,
       badge: '第 1 步 · Vᵀ 旋转对齐',
-      desc: '纯旋转！把输入空间里最关键的一对垂直主轴，精准转到横轴和纵轴上。',
+      desc: '纯旋转：将输入主轴对齐到横纵坐标轴。',
       color: '#2563EB',
     }
   }
@@ -141,14 +141,14 @@ function getStepStageMeta(step: number): { index: 0 | 1 | 2 | 3; badge: string; 
     return {
       index: 2,
       badge: '第 2 步 · Σ 沿轴拉伸',
-      desc: '纯粹的横竖伸缩！单位圆沿横轴拉成 σ₁、沿纵轴拉成 σ₂，变成标准椭圆。',
+      desc: '沿横纵轴分别拉伸为 σ₁、σ₂，圆变成椭圆。',
       color: ACCENT_ROSE,
     }
   }
   return {
     index: 3,
     badge: '第 3 步 · U 最终旋转',
-    desc: '纯旋转！把拉伸好的椭圆整体摆正到最终朝向——完整复原原矩阵 M！',
+    desc: '纯旋转：把椭圆转到最终朝向，还原原矩阵 M。',
     color: '#7C3AED',
   }
 }
@@ -697,12 +697,12 @@ export const Ch7SVD: React.FC<Ch7SVDProps> = ({ onNavigate }) => {
   const levels: [LevelSpec, LevelSpec, LevelSpec] = [
     {
       id: 'level1',
-      storageKey: 'ch7-1',
+      storageKey: 'ch12-1',
       badge: '热身关',
-      title: '读懂椭圆奇异值半轴',
-      goal: '右侧画布展示了一个被未知矩阵 M 变形后的斜椭圆。请拖动下方三步拆解滑块观察椭圆变形过程，并测出它的两个奇异值（长半轴 σ₁ 与短半轴 σ₂）！',
-      hint: '把步骤滑块拖到第 2 步（Σ 沿轴拉伸）！此时红绿主轴刚好平躺在横轴和纵轴上，对着坐标网格刻度一眼就能读出 σ₁ ≈ 2.5、σ₂ ≈ 0.8。',
-      successText: '精准命中！旋转不会改变长度，矩阵的奇异值 σ₁ = 2.5、σ₂ = 0.8 就是单位圆变形后椭圆的长短半轴长度！',
+      title: '读出椭圆半轴',
+      goal: '拖动三步进度条观察变形，读出椭圆的长短半轴（奇异值 σ₁、σ₂）。',
+      hint: '点「跳到第 2 步测量」，红绿主轴刚好平躺在坐标轴上，对着格子读出 σ₁ ≈ 2.5、σ₂ ≈ 0.8。',
+      successText: '旋转不改变长度，奇异值 σ₁ = 2.5、σ₂ = 0.8 正是单位圆变椭圆后的两根半轴长。',
       isSolved: l1Solved,
       onReset: () => {
         setL1Step(3)
@@ -814,12 +814,12 @@ export const Ch7SVD: React.FC<Ch7SVDProps> = ({ onNavigate }) => {
     },
     {
       id: 'level2',
-      storageKey: 'ch7-2',
+      storageKey: 'ch12-2',
       badge: '实操关',
-      title: '图片压缩黄金甜点区',
-      goal: '当前「暖色日落山峦」只保留了 k = 1 个奇异值，画面糊成一团。请调节秩 k，同时达成：保留信息能量 ≥ 90% 且 存储占比 ≤ 35%！',
-      hint: '试着把 k 从 1 慢慢往右拖到 4 ~ 12 之间！你会发现只需 10% ~ 30% 的存储体积，日落、群山与帆船就已经清晰还原，能量早已突破 90%！',
-      successText: `太棒了！只用前 ${l2Rank} 个奇异值（仅占原图 ${(l2Storage * 100).toFixed(1)}% 存储空间），就留住了 ${(l2Energy * 100).toFixed(1)}% 的画面精华，这就是低秩压缩的威力！`,
+      title: '找到压缩甜点区',
+      goal: '调节「暖色日落山峦」的秩 k，同时达成：信息能量 ≥ 90% 且 存储占比 ≤ 35%。',
+      hint: '把 k 调到 4 ~ 12 之间，仅用不到 30% 的体积就能留住 90% 以上的画面精华。',
+      successText: `前 ${l2Rank} 个奇异值只占 ${(l2Storage * 100).toFixed(1)}% 体积，却保留了 ${(l2Energy * 100).toFixed(1)}% 的能量！`,
       isSolved: l2Solved,
       onReset: () => setL2Rank(1),
       controls: (
@@ -895,12 +895,12 @@ export const Ch7SVD: React.FC<Ch7SVDProps> = ({ onNavigate }) => {
     },
     {
       id: 'level3',
-      storageKey: 'ch7-3',
+      storageKey: 'ch12-3',
       badge: '脑洞关',
-      title: '极简图与噪点图洞察',
-      goal: '在「高频纹理噪点」与「极简几何旗帜」之间来回切换，对比它们的奇异值衰减速度！随后切到「极简几何旗帜」，找出一个极小的秩 k ≤ 4，却已留住 ≥ 98% 的能量！',
-      hint: '先看看「高频纹理噪点」在 k=20 时能量还不到 90%，柱子平缓拖尾；再点「极简几何旗帜」，横平竖直的色块矩阵天生极低秩，把 k 调到 3 或 4 就接近 100% 完美还原！',
-      successText: `洞察满分！「极简几何旗帜」本质上只有极少种横竖条纹组合，k = ${l3Rank} 就锁住了 ${(l3Energy * 100).toFixed(2)}% 的能量；而随机噪点毫无规律可压缩——SVD 一眼就能看穿数据的内在复杂度（有效秩）！`,
+      title: '极简图与噪点图对比',
+      goal: '对比两张图的能量衰减，再切到「极简几何旗帜」，找出 k ≤ 4 且能量 ≥ 98% 的解。',
+      hint: '「几何旗帜」结构规整、天生低秩，把 k 调到 3 或 4 就接近 100% 还原。',
+      successText: `规则画面 k = ${l3Rank} 就留住 ${(l3Energy * 100).toFixed(2)}% 能量，而随机噪点难以压缩——SVD 一眼看穿数据的有效秩！`,
       isSolved: l3Solved,
       onReset: () => {
         setL3ImageId('noisy')
@@ -1198,7 +1198,7 @@ export const Ch7SVD: React.FC<Ch7SVDProps> = ({ onNavigate }) => {
           {/* Rank k slider */}
           <div className="space-y-2 rounded-xl border border-[#EAE2D6] bg-[#FAF7F0] p-3">
             <WarmSlider
-              label="保留前 k 个奇异值（清晰度调音台）"
+              label="保留前 k 层（秩 k）"
               value={activeRankK}
               min={1}
               max={activeImageData?.rank ?? 80}
@@ -1375,10 +1375,10 @@ export const Ch7SVD: React.FC<Ch7SVDProps> = ({ onNavigate }) => {
       render={renderGeometryCanvas}
       hint={
         mode === 'level1'
-          ? '把左侧步骤滑块拖到第 2 步（Σ 沿轴拉伸），即可对着坐标格子直接读出 σ₁ 和 σ₂！'
+          ? '拖到第 2 步（Σ 拉伸），对着网格读出 σ₁ 和 σ₂'
           : geoStep >= 2.98
-            ? '拖动蓝色 î 或紫色 ĵ 手柄可自定义矩阵 M，然后点「重播三步」观看实时分解！'
-            : '观察单位圆（灰虚线）如何在三步中旋转、沿轴拉伸成椭圆、再转到最终位置'
+            ? '拖拽蓝色 î 或紫色 ĵ 自定义矩阵，再点重播三步'
+            : '观察单位圆如何经三步变成椭圆'
       }
       overlay={
         <>
@@ -1413,61 +1413,66 @@ export const Ch7SVD: React.FC<Ch7SVDProps> = ({ onNavigate }) => {
 
   return (
     <ChapterLayout
-      chapterId={7}
+      chapterId={12}
       mode={mode}
       onModeChange={setMode}
       onNavigate={onNavigate}
       metaphorIntro={
-        <>
-          <p>
-            再复杂的矩阵变换（哪怕斜着扯、错切、扭来扭去），<strong>奇异值分解（SVD）</strong>都能把它拆成一台
-            <strong>“三步变形拆解机”</strong>：① 先原地转个身（<span className="font-bold text-[#2563EB]">Vᵀ</span>），② 再纯粹横竖拉伸把圆压成椭圆（<span className="font-bold text-[#DB2777]">Σ</span>），③ 最后摆正角度（<span className="font-bold text-[#7C3AED]">U</span>）！
-          </p>
-          <p>
-            而一张彩色图片其实就是像素数字矩阵！SVD 就像<strong>“图片清晰度调音台”</strong>：按重要程度把画面拆成一层层简单条纹，排在最前面的大奇异值藏着主体轮廓，后面的小尾巴大多是噪点——<strong>只留前几个，就能大幅瘦身！</strong>
-          </p>
-        </>
+        exploreTab === 'geometry' ? (
+          <>
+            <p>
+              任何矩阵变换都能拆成固定的三步：<strong>① 旋转对齐</strong>（
+              <span className="font-bold text-[#2563EB]">Vᵀ</span>）→ <strong>② 沿轴拉伸</strong>（
+              <span className="font-bold text-[#DB2777]">Σ</span>）→ <strong>③ 再次旋转</strong>（
+              <span className="font-bold text-[#7C3AED]">U</span>）。
+            </p>
+            <p>拖动下方进度条，看单位圆如何一步步变成椭圆。</p>
+          </>
+        ) : (
+          <>
+            <p>
+              图片就是像素矩阵。SVD 像<strong>先画大轮廓、再逐层补细节</strong>：前几个大奇异值留住主体，后面的小尾巴多是细节与噪点。
+            </p>
+            <p>拖动秩 <strong>k</strong>，看只留前几层能省下多少体积。</p>
+          </>
+        )
       }
       exploreControls={exploreControls}
       formulaContent={
-        <div className="space-y-3">
-          <p className="text-xs text-[#57534E]">
-            任意实矩阵 <MathFormula tex="A \in \mathbb{R}^{m \times n}" /> 都可以精确分解为三个矩阵的乘积：
+        <div className="space-y-2.5">
+          <p className="text-[#57534E]">
+            任意实矩阵 <MathFormula tex="A \in \mathbb{R}^{m \times n}" /> 都可分解为：
           </p>
           <MathFormula
             block
             tex="A = \textcolor{#7C3AED}{U}\,\textcolor{#DB2777}{\Sigma}\,\textcolor{#2563EB}{V^T}"
           />
-          <ul className="space-y-1 text-xs text-[#57534E] list-disc pl-4">
+          <ul className="space-y-1 text-[#57534E] list-disc pl-4">
             <li>
-              <MathFormula tex="\textcolor{#2563EB}{V^T}" />：正交旋转矩阵，把输入主方向对齐到坐标轴。
+              <MathFormula tex="\textcolor{#2563EB}{V^T}" />、
+              <MathFormula tex="\textcolor{#7C3AED}{U}" />：正交旋转矩阵。
             </li>
             <li>
-              <MathFormula tex="\textcolor{#DB2777}{\Sigma}" />：对角矩阵，对角线上的非负数{' '}
-              <MathFormula tex="\sigma_1 \ge \sigma_2 \ge \cdots \ge 0" /> 就是<strong>奇异值</strong>（椭圆各半轴长度）。
-            </li>
-            <li>
-              <MathFormula tex="\textcolor{#7C3AED}{U}" />：正交旋转矩阵，把拉伸后的椭圆摆正到输出空间朝向。
+              <MathFormula tex="\textcolor{#DB2777}{\Sigma}" />：对角矩阵，对角线上的{' '}
+              <MathFormula tex="\sigma_1 \ge \sigma_2 \ge \cdots \ge 0" /> 为<strong>奇异值</strong>（椭圆半轴长）。
             </li>
           </ul>
-          <p className="text-xs text-[#57534E]">
-            把矩阵写成外积之和并只保留前 <MathFormula tex="k" /> 项，就得到最优的<strong>低秩压缩近似</strong>（Eckart–Young 定理）：
+          <p className="text-[#57534E]">
+            只保留前 <MathFormula tex="k" /> 项即最优<strong>低秩近似</strong>：
           </p>
           <MathFormula
             block
             tex="A_k = \sum_{i=1}^{k} \textcolor{#DB2777}{\sigma_i}\,\textcolor{#7C3AED}{\vec{u}_i}\,\textcolor{#2563EB}{\vec{v}_i^T}"
           />
           <p className="text-[11px] text-[#8B857C]">
-            存储 <MathFormula tex="A_k" /> 只需 <MathFormula tex="k(m + n + 1)" /> 个数，当 <MathFormula tex="k \ll \min(m,n)" /> 时远小于原矩阵的 <MathFormula tex="m \times n" /> 个像素！
+            存储只需 <MathFormula tex="k(m + n + 1)" /> 个数，当 <MathFormula tex="k \ll \min(m,n)" /> 时远小于原矩阵 <MathFormula tex="m \times n" />。
           </p>
         </div>
       }
       applicationNote={
-        <>
-          <strong>图像压缩、大模型 LoRA 微调与推荐系统</strong>的核心引擎都是低秩 SVD 思想！
-          AI 大模型微调（<strong>LoRA</strong>）正是假设参数改变量 <MathFormula tex="\Delta W" /> 具有极低秩，只训练两个极瘦小的矩阵就能撬动百亿参数；
-          在推荐系统（如 Netflix 电影评分矩阵）与医学影像去噪中，丢掉微小奇异值还能自动滤除随机噪声、补全缺失偏好。
-        </>
+        <p>
+          <strong>大模型 LoRA 微调</strong>用两个极瘦的低秩矩阵近似参数更新 <MathFormula tex="\Delta W" />，大幅降低显存与训练成本；<strong>图像压缩、推荐系统补全与影像去噪</strong>也同样基于丢弃微小奇异值的低秩思想。
+        </p>
       }
       levels={levels}
       canvas={rightStage}

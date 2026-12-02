@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Compass,
   HelpCircle,
   Home,
   RotateCcw,
@@ -62,16 +63,22 @@ export const ChapterLayout: React.FC<ChapterLayoutProps> = ({
   const meta = getChapterMeta(chapterId)!
   const { isCompleted, completeLevel, countChapterCompleted } = useProgress()
   const [formulaOpen, setFormulaOpen] = useState(false)
+  const [appOpen, setAppOpen] = useState(false)
   const [showHint, setShowHint] = useState(false)
   const [justSolvedId, setJustSolvedId] = useState<string | null>(null)
 
   const activeLevel =
     mode === 'level1' ? levels[0] : mode === 'level2' ? levels[1] : mode === 'level3' ? levels[2] : null
 
-  // Reset hint drawer when switching mode
+  // Reset drawers when switching mode or chapter
   useEffect(() => {
     setShowHint(false)
   }, [mode, chapterId])
+
+  useEffect(() => {
+    setFormulaOpen(false)
+    setAppOpen(false)
+  }, [chapterId])
 
   // Auto-record completion whenever the active level reports solved
   useEffect(() => {
@@ -112,15 +119,12 @@ export const ChapterLayout: React.FC<ChapterLayoutProps> = ({
                 {meta.id}
               </span>
               <h1 className="truncate text-sm font-bold sm:text-base">{meta.title}</h1>
-              <span className="hidden md:inline-block rounded-full bg-[#F3EFE7] px-2.5 py-0.5 text-xs font-medium text-[#57534E]">
-                比喻：{meta.metaphor}
-              </span>
             </div>
           </div>
 
           {/* Right Quick Chapter Switcher + Progress */}
           <div className="flex items-center gap-2">
-            <div className="hidden lg:flex items-center gap-1 rounded-xl border border-[#E6DFD3] bg-[#FAF8F4] p-1">
+            <div className="hidden xl:flex items-center gap-0.5 rounded-xl border border-[#E6DFD3] bg-[#FAF8F4] p-1">
               {CHAPTERS.map((ch) => {
                 const done = countChapterCompleted(ch.id) === 3
                 const current = ch.id === chapterId
@@ -129,7 +133,7 @@ export const ChapterLayout: React.FC<ChapterLayoutProps> = ({
                     key={ch.id}
                     onClick={() => onNavigate(`/chapter/${ch.id}`)}
                     title={`第 ${ch.id} 章：${ch.title}`}
-                    className={`relative flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold transition cursor-pointer ${
+                    className={`relative flex h-6 w-6 items-center justify-center rounded-md text-[11px] font-bold transition cursor-pointer ${
                       current
                         ? 'text-white shadow-xs'
                         : done
@@ -140,7 +144,7 @@ export const ChapterLayout: React.FC<ChapterLayoutProps> = ({
                   >
                     {ch.id}
                     {done && !current && (
-                      <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#16A34A]" />
+                      <span className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
                     )}
                   </button>
                 )
@@ -209,18 +213,17 @@ export const ChapterLayout: React.FC<ChapterLayoutProps> = ({
           <div className="flex-1 space-y-3.5 lg:max-h-[calc(100vh-146px)] lg:overflow-y-auto lg:pr-1">
             {mode === 'explore' ? (
               <>
-                {/* 1. Metaphor Intro Card */}
-                <div className="rounded-2xl border border-[#E6DFD3] bg-[#FFFDF9] p-4 shadow-[0_2px_12px_rgba(31,29,26,0.03)]">
-                  <div className="mb-2 flex items-center gap-2">
+                {/* 1. Core Intuition Card */}
+                <div className="rounded-2xl border border-[#E6DFD3] bg-[#FFFDF9] px-4 py-3.5 shadow-[0_2px_12px_rgba(31,29,26,0.03)]">
+                  <div className="mb-1.5 flex items-center gap-2">
                     <span
-                      className="rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                      className="rounded-full px-2 py-0.5 text-[11px] font-bold"
                       style={{ backgroundColor: meta.accentBg, color: meta.accent }}
                     >
-                      生活比喻
+                      核心直觉
                     </span>
-                    <span className="text-xs font-semibold text-[#8B857C]">{meta.metaphor}</span>
                   </div>
-                  <div className="space-y-2 text-sm leading-relaxed text-[#3F3B36]">
+                  <div className="space-y-1 text-[13px] leading-relaxed text-[#3F3B36]">
                     {metaphorIntro}
                   </div>
                 </div>
@@ -229,24 +232,22 @@ export const ChapterLayout: React.FC<ChapterLayoutProps> = ({
                 <div className="rounded-2xl border border-[#E6DFD3] bg-[#FFFDF9] p-4 shadow-[0_2px_12px_rgba(31,29,26,0.03)]">
                   <div className="mb-3 flex items-center justify-between">
                     <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#8B857C]">
-                      动手调一调
+                      动手试试
                     </h2>
-                    <span className="text-[11px] text-[#8B857C]">也可直接在右侧画布拖拽</span>
+                    <span className="text-[11px] text-[#8B857C]">支持直接拖拽画布</span>
                   </div>
                   {exploreControls}
                 </div>
 
-                {/* 3. Progressive Formula Reveal Card */}
+                {/* 3. Progressive Formula Reveal Drawer */}
                 <div className="rounded-2xl border border-[#E6DFD3] bg-[#FFFDF9] overflow-hidden shadow-[0_2px_12px_rgba(31,29,26,0.03)]">
                   <button
                     onClick={() => setFormulaOpen((v) => !v)}
-                    className="flex w-full items-center justify-between px-4 py-3 text-left transition hover:bg-[#FAF7F0] cursor-pointer"
+                    className="flex w-full items-center justify-between px-4 py-2.5 text-left transition hover:bg-[#FAF7F0] cursor-pointer"
                   >
                     <div className="flex items-center gap-2">
                       <Sparkles className="h-4 w-4 text-[#D97706]" />
-                      <span className="text-sm font-bold text-[#1F1D1A]">
-                        揭晓背后的数学公式
-                      </span>
+                      <span className="text-xs font-bold text-[#1F1D1A]">数学公式</span>
                     </div>
                     {formulaOpen ? (
                       <ChevronUp className="h-4 w-4 text-[#8B857C]" />
@@ -255,21 +256,34 @@ export const ChapterLayout: React.FC<ChapterLayoutProps> = ({
                     )}
                   </button>
                   {formulaOpen && (
-                    <div className="border-t border-[#EFEAE0] px-4 py-3.5 text-sm leading-relaxed text-[#3F3B36] animate-pop-in">
+                    <div className="border-t border-[#EFEAE0] px-4 py-3 text-xs leading-relaxed text-[#3F3B36] animate-pop-in">
                       {formulaContent}
                     </div>
                   )}
                 </div>
 
-                {/* 4. Modern Application Egg */}
-                <div className="rounded-2xl border border-[#E6DFD3] bg-[#FAF6EE] p-4">
-                  <div className="mb-1.5 flex items-center gap-2">
-                    <span className="rounded-md bg-[#1F1D1A] px-2 py-0.5 text-[10px] font-bold text-[#FFFDF9]">
-                      现实应用
-                    </span>
-                    <span className="text-xs font-semibold text-[#57534E]">{meta.appTag}</span>
-                  </div>
-                  <div className="text-xs leading-relaxed text-[#57534E]">{applicationNote}</div>
+                {/* 4. Collapsible Real-World Application Drawer */}
+                <div className="rounded-2xl border border-[#E6DFD3] bg-[#FAF6EE] overflow-hidden">
+                  <button
+                    onClick={() => setAppOpen((v) => !v)}
+                    className="flex w-full items-center justify-between px-4 py-2.5 text-left transition hover:bg-[#F3ECE0] cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Compass className="h-4 w-4 shrink-0 text-[#57534E]" />
+                      <span className="text-xs font-bold text-[#1F1D1A] shrink-0">现实应用</span>
+                      <span className="truncate text-[11px] text-[#8B857C]">{meta.appTag}</span>
+                    </div>
+                    {appOpen ? (
+                      <ChevronUp className="h-4 w-4 shrink-0 text-[#8B857C]" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 shrink-0 text-[#8B857C]" />
+                    )}
+                  </button>
+                  {appOpen && (
+                    <div className="border-t border-[#EAE2D6] px-4 py-3 text-xs leading-relaxed text-[#57534E] animate-pop-in">
+                      {applicationNote}
+                    </div>
+                  )}
                 </div>
 
                 {/* CTA to start challenges */}
@@ -279,7 +293,7 @@ export const ChapterLayout: React.FC<ChapterLayoutProps> = ({
                   style={{ backgroundColor: meta.accent }}
                 >
                   <Award className="h-4 w-4" />
-                  <span>懂直觉了？开始第 1 关小挑战</span>
+                  <span>开始第 1 关挑战</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </>

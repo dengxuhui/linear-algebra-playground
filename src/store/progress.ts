@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
 
-const STORAGE_KEY = 'lap_progress_v1'
+const STORAGE_KEY_V1 = 'lap_progress_v1'
+const STORAGE_KEY = 'lap_progress_v2'
+
+const V1_TO_V2_CHAPTER: Record<string, string> = {
+  '1': '1',
+  '2': '2',
+  '3': '3',
+  '4': '5',
+  '5': '7',
+  '6': '10',
+  '7': '12',
+}
 
 export interface ProgressState {
   /** Map of levelId (e.g. "ch1-1") -> true */
@@ -10,10 +21,29 @@ export interface ProgressState {
 function loadProgress(): ProgressState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return { completedLevels: {} }
-    const parsed = JSON.parse(raw)
-    if (parsed && typeof parsed.completedLevels === 'object') {
-      return { completedLevels: parsed.completedLevels }
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (parsed && typeof parsed.completedLevels === 'object') {
+        return { completedLevels: parsed.completedLevels }
+      }
+    }
+    // Seamless one-time migration from 7-chapter v1 to 12-chapter v2
+    const legacyRaw = localStorage.getItem(STORAGE_KEY_V1)
+    if (legacyRaw) {
+      const legacy = JSON.parse(legacyRaw)
+      if (legacy && typeof legacy.completedLevels === 'object') {
+        const migrated: Record<string, boolean> = {}
+        for (const [key, val] of Object.entries(legacy.completedLevels)) {
+          if (!val) continue
+          const m = key.match(/^ch(\d+)-(\d+)$/)
+          if (m && V1_TO_V2_CHAPTER[m[1]]) {
+            migrated[`ch${V1_TO_V2_CHAPTER[m[1]]}-${m[2]}`] = true
+          }
+        }
+        const state = { completedLevels: migrated }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+        return state
+      }
     }
   } catch {
     // ignore storage errors

@@ -51,31 +51,31 @@ const EIGEN_PRESETS: EigenPreset[] = [
   {
     id: 'sym',
     name: '对称拉伸',
-    desc: '两根正交定海神针（λ = 3, 1）',
+    desc: '两条正交特征轴（λ = 3, 1）',
     mat: { a: 2, b: 1, c: 1, d: 2 },
   },
   {
     id: 'neg',
     name: '含负特征值',
-    desc: '一根拉长 3 倍，一根反向调头（λ = -1）',
+    desc: '一条拉长 3 倍，一条反向翻折（λ = -1）',
     mat: { a: 1, b: 2, c: 2, d: 1 },
   },
   {
     id: 'shear',
     name: '水平错切',
-    desc: '只剩唯一一根水平定海神针（λ = 1）',
+    desc: '仅剩唯一一条水平特征轴（λ = 1）',
     mat: { a: 1, b: 0, c: 1.5, d: 1 },
   },
   {
     id: 'rot45',
     name: '纯旋转 45°',
-    desc: '所有方向都被转弯，无实数特征向量！',
+    desc: '所有方向都被旋转，无实数特征轴',
     mat: rotMat(Math.PI / 4),
   },
   {
     id: 'markov',
     name: '马尔可夫收敛',
-    desc: '稳态 λ = 1，配合 Aⁿ 看万箭归宗！',
+    desc: '稳态 λ = 1，配合 Aⁿ 观察收敛方向',
     mat: { a: 0.8, b: 0.2, c: 0.4, d: 0.6 },
   },
 ]
@@ -496,7 +496,7 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
             ctx,
             vp,
             lv1Pairs[0].vector,
-            `定海神针 #1 · λ = ${fmtNum(lv1Pairs[0].value, 1)}`,
+            `特征轴 #1 · λ = ${fmtNum(lv1Pairs[0].value, 1)}`,
             PALETTE.gold,
           )
         }
@@ -505,7 +505,7 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
             ctx,
             vp,
             lv1Pairs[1].vector,
-            `定海神针 #2 · λ = ${fmtNum(lv1Pairs[1].value, 1)}`,
+            `特征轴 #2 · λ = ${fmtNum(lv1Pairs[1].value, 1)}`,
             '#16A34A',
           )
         }
@@ -513,7 +513,7 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
 
       // Locked negative eigen-axis in Level 2
       if (mode === 'level2' && lv2AxisLocked) {
-        drawEigenGlowLine(ctx, vp, { x: -1, y: 1 }, '已锁定反向神针 · λ = -1', '#0D9488')
+        drawEigenGlowLine(ctx, vp, { x: -1, y: 1 }, '反向特征轴 · λ = -1', '#0D9488')
       }
 
       // Explore mode: snap-glow golden line whenever probe is within 6° of a real eigenpair
@@ -522,7 +522,7 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
           ctx,
           vp,
           alignedEigen.vector,
-          `定海神针！λ = ${fmtNum(alignedEigen.value, 2)}`,
+          `特征轴 · λ = ${fmtNum(alignedEigen.value, 2)}`,
           PALETTE.gold,
         )
       }
@@ -603,7 +603,7 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
       {mode === 'explore' && alignedEigen && (
         <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-[#FCD34D] bg-[#FFFBEB] px-3.5 py-1.5 text-xs font-extrabold text-[#B45309] shadow-sm animate-pop-in">
           <Sparkles className="h-3.5 w-3.5 text-[#D97706]" />
-          <span>锁定定海神针！λ = {fmtNum(alignedEigen.value, 2)}</span>
+          <span>命中特征轴！λ = {fmtNum(alignedEigen.value, 2)}</span>
         </div>
       )}
 
@@ -617,7 +617,7 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
         >
           <Lock className="h-3.5 w-3.5" />
           <span>
-            {lv1Solved ? '2/2 全部锁定！' : `已找到 ${lv1FoundCount}/2 根定海神针`}
+            {lv1Solved ? '2/2 全部找到！' : `已找到 ${lv1FoundCount}/2 条特征轴`}
           </span>
         </div>
       )}
@@ -631,7 +631,7 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
           }`}
         >
           <Radar className="h-3.5 w-3.5" />
-          <span>{lv2AxisLocked ? '已锁定反向特征轴！请选出 λ' : '寻找 180° 反向共线方向'}</span>
+          <span>{lv2AxisLocked ? '已找到反向特征轴，请选 λ' : '寻找 180° 反向共线方向'}</span>
         </div>
       )}
 
@@ -650,12 +650,12 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
   const levels: [LevelSpec, LevelSpec, LevelSpec] = [
     {
       id: 'level1',
-      storageKey: 'ch6-1',
+      storageKey: 'ch10-1',
       badge: '热身关',
-      title: '雷达锁定定海神针',
-      goal: '在对称拉伸矩阵下，绝大部分蓝箭头 v 都会被掰弯。请旋转蓝色雷达探针一圈，把仅有的 2 根「定海神针」（v 与 A·v 共线）全部找出来！',
-      hint: '试试把雷达探针转到 45°（右上斜对角）和 135°（左上斜对角）附近，观察红蓝两根箭头完全重合的瞬间！',
-      successText: '两根定海神针全部锁定！沿着 (1, 1) 方向空间被拉长 3 倍（λ=3），沿着 (-1, 1) 方向则纹丝不动（λ=1）。',
+      title: '找出两条特征轴',
+      goal: '旋转蓝色箭头 v，找出仅有的 2 条变换后方向不偏转的特征轴。',
+      hint: '把探针转到 45° 和 135° 附近，观察红蓝箭头重合的瞬间。',
+      successText: '沿 (1, 1) 拉长 3 倍（λ=3），沿 (-1, 1) 保持不变（λ=1），其余方向都会偏转。',
       isSolved: lv1Solved,
       onReset: () => {
         setLv1Angle(LV1_INIT_ANGLE)
@@ -665,8 +665,8 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
             {[
-              { found: lv1Found[0], title: '定海神针 #1', desc: '沿 (1, 1) · λ = 3' },
-              { found: lv1Found[1], title: '定海神针 #2', desc: '沿 (-1, 1) · λ = 1' },
+              { found: lv1Found[0], title: '特征轴 #1', desc: '沿 (1, 1) · λ = 3' },
+              { found: lv1Found[1], title: '特征轴 #2', desc: '沿 (-1, 1) · λ = 1' },
             ].map((axis) => (
               <div
                 key={axis.title}
@@ -683,13 +683,13 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
                   <span>{axis.title}</span>
                 </div>
                 <div className="mt-0.5 font-mono text-[11px]">
-                  {axis.found ? axis.desc : '尚未发现，继续旋转雷达…'}
+                  {axis.found ? axis.desc : '尚未发现，继续旋转…'}
                 </div>
               </div>
             ))}
           </div>
           <WarmSlider
-            label="雷达探针角度"
+            label="探针角度"
             value={Math.round((normAngleRad(lv1Angle) * 180) / Math.PI)}
             min={0}
             max={360}
@@ -703,12 +703,12 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
     },
     {
       id: 'level2',
-      storageKey: 'ch6-2',
+      storageKey: 'ch10-2',
       badge: '实操关',
-      title: '驯服反向负特征值',
-      goal: '特征向量不只会被拉长，还可能被“整根调头”！分两步完成：① 旋转雷达找到让 A·v 与 v 严格反向（180°）的方向；② 选出造成这次精准调头的特征值 λ！',
-      hint: '把雷达转到 135°（左上）或 315°（右下）方向，你会看到红箭头 A·v 和蓝箭头 v 长度一样、方向正好相反——也就是说乘上了 -1！',
-      successText: '驯服成功！当特征值 λ < 0 时，向量虽然还在同一条直线上，但方向会被直接翻到背面（180° 调头）。',
+      title: '识别负特征值',
+      goal: '① 旋转探针找出 A·v 与 v 严格反向（180°）的特征轴；② 选出对应的特征值 λ。',
+      hint: '转到 135° 或 315° 附近，红蓝箭头等长且方向正好相反，对应 λ = -1。',
+      successText: '当特征值 λ < 0 时，向量留在原直线上，但方向会翻折 180°。',
       isSolved: lv2Solved,
       onReset: () => {
         setLv2Angle(LV2_INIT_ANGLE)
@@ -729,17 +729,17 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
               <CheckCircle2
                 className={`h-4 w-4 shrink-0 ${lv2AxisLocked ? 'text-[#16A34A]' : 'text-[#CFC5B4]'}`}
               />
-              <span>步骤 1：{lv2AxisLocked ? '已锁定 180° 反向定海神针！' : '旋转雷达，找到 A·v 严格指向 v 背后的方向'}</span>
+              <span>步骤 1：{lv2AxisLocked ? '已找到 180° 反向特征轴' : '旋转探针，找到 A·v 与 v 反向的方向'}</span>
             </div>
             {lv2OnPositiveAxis && (
               <p className="mt-1.5 rounded-lg bg-[#FFFBEB] px-2 py-1 text-[11px] font-bold text-[#B45309]">
-                小提示：这里是同向拉伸（λ = +3），继续转找到反向 180° 的那一根！
+                这里是同向拉伸（λ = +3），继续转寻找 180° 反向的那一条。
               </p>
             )}
           </div>
 
           <WarmSlider
-            label="雷达探针角度"
+            label="探针角度"
             value={Math.round((normAngleRad(lv2Angle) * 180) / Math.PI)}
             min={0}
             max={360}
@@ -752,7 +752,7 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
           {/* Step 2 eigenvalue choice */}
           <div className="space-y-2">
             <div className="text-xs font-bold text-[#3F3B36]">
-              步骤 2：这次精准“原长调头”对应的特征值 λ 是多少？
+              步骤 2：这次等长反向对应的特征值 λ 是多少？
             </div>
             <div className="grid grid-cols-4 gap-2">
               {LV2_CHOICES.map((val) => {
@@ -778,8 +778,8 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
             {lv2Choice !== null && lv2Choice !== -1 && (
               <p className="text-xs font-medium text-[#B93827]">
                 {lv2Choice > 0
-                  ? '正数只会同向伸缩，不会让箭头 180° 调头哦！'
-                  : 'λ = -2 会把红箭头拉长成蓝箭头的 2 倍，仔细看看红蓝长度是不是一样长？'}
+                  ? '正数只会同向伸缩，不会让箭头反向。'
+                  : 'λ = -2 会把红箭头拉长 2 倍，仔细对比一下红蓝长度。'}
               </p>
             )}
           </div>
@@ -788,12 +788,12 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
     },
     {
       id: 'level3',
-      storageKey: 'ch6-3',
+      storageKey: 'ch10-3',
       badge: '脑洞关',
-      title: '纯旋转的神秘真相',
-      goal: '现在矩阵变成了“纯旋转 45°”。请拖动雷达探针绕圈扫描至少 240°（8/12 扇区），仔细观察红蓝箭头的夹角，然后揭开它的真相！',
-      hint: '一直绕着圆圈拖动蓝色探针，看着绿色扇区亮起超过 8 格后，在下方选出最符合直觉的数学结论。',
-      successText: '洞察满分！二维纯旋转（除 0° 和 180° 外）没有任何实数特征向量——如果硬要解方程，就会引出神奇的“复数特征值”！',
+      title: '纯旋转的真相',
+      goal: '当前矩阵是纯旋转 45°。绕圈扫描至少 8 个扇区，观察红蓝夹角并选出结论。',
+      hint: '绕圆拖动蓝色探针扫满 8 个绿色扇区，再从下方选出正确结论。',
+      successText: '二维纯旋转（非 0°/180°）没有实数特征向量——求解方程会引出复数特征值。',
       isSolved: lv3Solved,
       onReset: () => {
         lv3PrevAngleRef.current = LV3_INIT_ANGLE
@@ -876,17 +876,17 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
 
   return (
     <ChapterLayout
-      chapterId={6}
+      chapterId={10}
       mode={mode}
       onModeChange={setMode}
       onNavigate={onNavigate}
       metaphorIntro={
         <>
           <p>
-            当矩阵对整个平面做剧烈拉伸、错切或扭曲时，绝大多数箭头都会被“拍歪”离开自己原本的直线。
+            空间变形时，绝大多数向量都会偏转方向；唯独少数特殊方向<strong>只伸缩、不偏转</strong>。
           </p>
           <p>
-            但有 1～2 个神奇的<strong>「定海神针」</strong>方向例外：变换后它们依然牢牢留在原来的直线上，只是变长、缩短或反向调头——这根不变的方向就是<strong>特征向量</strong>，伸缩倍率就是<strong>特征值 λ</strong>！
+            这根不变的轴就是<strong>特征向量</strong>，伸缩倍率就是<strong>特征值 λ</strong>——旋转蓝箭头找找看。
           </p>
         </>
       }
@@ -894,7 +894,7 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
         <div className="space-y-4">
           {/* 5 Preset Matrix Buttons */}
           <div className="space-y-1.5">
-            <div className="text-xs font-bold text-[#57534E]">选择空间变换矩阵</div>
+            <div className="text-xs font-bold text-[#57534E]">选择变换矩阵</div>
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
               {EIGEN_PRESETS.map((preset) => {
                 const active = presetId === preset.id
@@ -920,7 +920,7 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
 
           {/* Radar angle slider */}
           <WarmSlider
-            label="360° 探测雷达角度"
+            label="360° 探针角度"
             value={Math.round((normAngleRad(exploreAngle) * 180) / Math.PI)}
             min={0}
             max={360}
@@ -933,11 +933,11 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
           {/* Live Eigenpairs Summary */}
           <div className="rounded-xl border border-[#EAE2D6] bg-[#FAF7F0] p-3 text-xs">
             <div className="mb-1.5 flex items-center justify-between font-bold text-[#3F3B36]">
-              <span>当前矩阵的实数定海神针</span>
-              <span className="font-mono text-[#0D9488]">{eigenPairs.length} 根</span>
+              <span>当前矩阵的实数特征轴</span>
+              <span className="font-mono text-[#0D9488]">{eigenPairs.length} 条</span>
             </div>
             {eigenPairs.length === 0 ? (
-              <p className="text-[#8B857C]">无实数特征方向（所有向量都会发生偏转）。</p>
+              <p className="text-[#8B857C]">无实数特征方向（所有向量都会偏转）。</p>
             ) : (
               <div className="space-y-1">
                 {eigenPairs.map((ep, idx) => {
@@ -963,7 +963,7 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#92400E]">
                 <Layers className="h-3.5 w-3.5 text-[#D97706]" />
-                <span>连续作用 Aⁿ 幂次演进</span>
+                <span>连续作用 Aⁿ（幂迭代）</span>
               </div>
               <button
                 onClick={() => setPowerMode((v) => !v)}
@@ -973,13 +973,13 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
                     : 'border border-[#E6DFD3] bg-[#FFFDF9] text-[#57534E] hover:bg-[#FAF7F0]'
                 }`}
               >
-                {powerMode ? '已开启' : '点击开启'}
+                {powerMode ? '已开启' : '开启'}
               </button>
             </div>
             {powerMode ? (
               <div className="space-y-2 animate-pop-in">
                 <WarmSlider
-                  label="连续作用次数 n"
+                  label="作用次数 n"
                   value={powerN}
                   min={1}
                   max={8}
@@ -989,37 +989,46 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
                   onChange={setPowerN}
                 />
                 <p className="text-[11px] leading-relaxed text-[#78350F]">
-                  画布上 12 根初始方向均匀分布的向量，经过 <strong>A^{powerN}</strong> 连续作用并归一化后，几乎全部倒向绝对值最大的主特征方向！（推荐切到「马尔可夫收敛」观察稳态）
+                  12 个方向经 <strong>A^{powerN}</strong> 连续作用后，都会倒向最大特征值对应的主轴。
+                  {eigenPairs.length === 2 && (
+                    <>
+                      {' '}
+                      若换到特征基，计算只需对角乘方：
+                      <span className="font-mono font-bold">
+                        {' '}
+                        λ₁^{powerN} = {fmtNum(eigenPairs[0].value ** powerN, 1)}, λ₂^{powerN} ={' '}
+                        {fmtNum(eigenPairs[1].value ** powerN, 1)}
+                      </span>
+                    </>
+                  )}
                 </p>
               </div>
             ) : (
               <p className="text-[11px] text-[#92400E]/80">
-                开启后同时发射 12 根雷达射线，直观看见连续相乘 Aⁿ 如何让万箭归宗。
+                开启后看 12 条向量如何逐步收敛到主特征方向。
               </p>
             )}
           </div>
         </div>
       }
       formulaContent={
-        <div className="space-y-2.5">
-          <p className="text-xs text-[#57534E]">
-            矩阵 <MathFormula tex="A" /> 作用在特征向量 <MathFormula tex="\textcolor{#2563EB}{\vec{v}}" /> 上，效果等价于仅仅乘以一个数字 <MathFormula tex="\textcolor{#D97706}{\lambda}" />：
+        <div className="space-y-2">
+          <p className="text-[#57534E]">
+            矩阵 <MathFormula tex="A" /> 作用在特征向量 <MathFormula tex="\textcolor{#2563EB}{\vec{v}}" /> 上，等价于乘以标量 <MathFormula tex="\textcolor{#D97706}{\lambda}" />：
           </p>
           <MathFormula
             block
-            tex="A\textcolor{#2563EB}{\vec{v}} = \textcolor{#D97706}{\lambda}\textcolor{#2563EB}{\vec{v}}"
+            tex="A\textcolor{#2563EB}{\vec{v}} = \textcolor{#D97706}{\lambda}\textcolor{#2563EB}{\vec{v}} \iff \det(A - \textcolor{#D97706}{\lambda} I) = 0"
           />
-          <p className="text-xs text-[#57534E]">
-            移项得到 <MathFormula tex="(A - \lambda I)\vec{v} = \vec{0}" />，要存在非零解，括号里的矩阵必须把空间压扁（行列式为 0）：
+          <p className="text-[#57534E]">
+            若有两根线性无关特征向量拼成基 <MathFormula tex="P" />，就能把 <MathFormula tex="A" /> <strong>相似对角化</strong>，高次幂瞬间化简：
           </p>
-          <MathFormula block tex="\det(A - \textcolor{#D97706}{\lambda} I) = 0" />
+          <MathFormula block tex="A = P\Lambda P^{-1} \implies A^n = P\Lambda^n P^{-1}" />
         </div>
       }
       applicationNote={
         <p>
-          <strong>Google PageRank</strong> 把全网链接写成马尔可夫转移矩阵，网页排名正是 λ = 1 的主特征向量；
-          <strong>PCA 主成分分析</strong>用协方差矩阵的最大特征向量提取数据核心方向；
-          工程中还用特征值精准预测<strong>桥梁与高楼的共振频率</strong>，以及生态学里的<strong>种群演化稳态</strong>。
+          <strong>PageRank</strong> 把网页跳转写成转移矩阵，排名正是 λ = 1 的主特征向量；<strong>PCA 降维</strong>用协方差矩阵的特征向量提取主方向；工程中也用特征值分析桥梁共振频率。
         </p>
       }
       levels={levels}
@@ -1033,10 +1042,10 @@ export const Ch6Eigen: React.FC<Ch6EigenProps> = ({ onNavigate }) => {
           overlay={canvasOverlay}
           hint={
             mode === 'explore'
-              ? '拖动蓝色探针 v 绕虚线圆旋转，观察红箭头 A·v 何时与蓝箭头重合在同一直线上'
+              ? '绕圆拖动蓝箭头 v，看何时与红箭头 A·v 共线'
               : mode === 'level3'
-                ? '拖动蓝色探针沿圆圈扫描至少 8 个扇区，观察红蓝夹角是否始终锁定在 45°'
-                : '沿雷达圆圈拖动蓝色探针 v，锁定目标定海神针'
+                ? '绕圆拖动蓝箭头扫满 8 个扇区，观察夹角变化'
+                : '绕圆拖动蓝箭头 v，找出目标特征轴'
           }
         />
       }

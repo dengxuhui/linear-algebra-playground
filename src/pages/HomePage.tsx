@@ -1,6 +1,6 @@
 import React from 'react'
 import { ArrowRight, CheckCircle2, Compass, Github, RotateCcw, Sparkles, Trophy } from 'lucide-react'
-import { CHAPTERS } from '../chapters/registry'
+import { CHAPTERS, STAGES } from '../chapters/registry'
 import { useProgress } from '../store/progress'
 
 interface HomePageProps {
@@ -53,17 +53,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             <div className="max-w-2xl">
               <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#F5D0C5] bg-[#FEF2F0] px-3 py-1 text-xs font-bold text-[#E85D4A]">
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>告别枯燥公式背诵 · 亲手揉捏二维空间</span>
+                <span>少背公式 · 亲手拖动空间</span>
               </div>
               <h1 className="text-3xl font-black tracking-tight text-[#1F1D1A] sm:text-4xl lg:text-[42px] lg:leading-[1.18]">
-                用<span className="text-[#E85D4A]">直觉</span>、
-                <span className="text-[#2563EB]">比喻</span>与
-                <span className="text-[#16A34A]">互动闯关</span>
+                用<span className="text-[#E85D4A]">直觉</span>与
+                <span className="text-[#2563EB]">互动闯关</span>
                 <br />
                 重新学懂线性代数
               </h1>
-              <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#57534E]">
-                每一章都从一个生活比喻出发，让你在画布上亲手拖拽向量、揉捏网格、探索 AI 词向量、实时压缩真实图片。先看见“原来如此”，再揭晓背后的数学公式，并通过 21 道渐进小关卡检验直觉。
+              <p className="mt-3.5 text-sm sm:text-base leading-relaxed text-[#57534E]">
+                覆盖完整大学线性代数 4 大阶段 12 章核心内容——亲手拖动向量、执行消元、看穿子空间、拟合最小二乘、探索二次型等高线与实时图片压缩，用 36 道小关卡巩固直觉。
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -72,14 +71,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   className="inline-flex items-center gap-2 rounded-2xl bg-[#1F1D1A] px-5 py-3 text-sm font-bold text-[#FFFDF9] shadow-sm transition hover:bg-[#34302B] active:scale-[0.99] cursor-pointer"
                 >
                   <Compass className="h-4 w-4" />
-                  <span>从第 1 章开始体验</span>
+                  <span>从第 1 章开始</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => onNavigate('/chapter/2')}
                   className="inline-flex items-center gap-2 rounded-2xl border border-[#E6DFD3] bg-[#FAF8F4] px-4 py-3 text-sm font-bold text-[#1F1D1A] transition hover:border-[#CFC5B4] hover:bg-[#F3EFE7] cursor-pointer"
                 >
-                  <span>直奔招牌实验：揉捏小狐狸</span>
+                  <span>直接体验：变形弹性网格</span>
                 </button>
               </div>
             </div>
@@ -100,7 +99,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               </div>
               <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-xl bg-[#FFFDF9] p-2.5 border border-[#EAE2D6]">
-                  <div className="font-mono text-lg font-black text-[#2563EB]">7</div>
+                  <div className="font-mono text-lg font-black text-[#2563EB]">{CHAPTERS.length}</div>
                   <div className="text-[11px] font-semibold text-[#8B857C]">互动章节</div>
                 </div>
                 <div className="rounded-xl bg-[#FFFDF9] p-2.5 border border-[#EAE2D6]">
@@ -108,7 +107,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   <div className="text-[11px] font-semibold text-[#8B857C]">已获徽章</div>
                 </div>
                 <div className="rounded-xl bg-[#FFFDF9] p-2.5 border border-[#EAE2D6]">
-                  <div className="font-mono text-lg font-black text-[#D97706]">21</div>
+                  <div className="font-mono text-lg font-black text-[#D97706]">{totalLevels}</div>
                   <div className="text-[11px] font-semibold text-[#8B857C]">动手关卡</div>
                 </div>
               </div>
@@ -130,75 +129,96 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         </div>
       </header>
 
-      {/* 7 Chapters Grid */}
+      {/* 4 Stages × 3 Chapters = 12 Chapters Grid */}
       <main className="mx-auto max-w-6xl px-5 pb-16">
-        <div className="mb-5 flex items-end justify-between">
+        <div className="mb-6 flex items-end justify-between">
           <div>
-            <h2 className="text-xl font-extrabold text-[#1F1D1A]">全部 7 章直觉路线</h2>
-            <p className="mt-0.5 text-xs text-[#8B857C]">所有章节均可自由跳转，支持桌面鼠标拖拽与触屏手势</p>
+            <h2 className="text-xl font-extrabold text-[#1F1D1A]">完整大学线性代数 · 12 章路线图</h2>
+            <p className="mt-0.5 text-xs text-[#8B857C]">4 个阶段循序渐进，所有章节均可自由跳转，支持鼠标与触屏拖拽</p>
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {CHAPTERS.map((ch) => {
-            const done = countChapterCompleted(ch.id)
-            const allDone = done === 3
+        <div className="space-y-9">
+          {STAGES.map((stage) => {
+            const stageChapters = CHAPTERS.filter((c) => c.stageId === stage.id)
+            const stageDone = stageChapters.reduce((sum, c) => sum + countChapterCompleted(c.id), 0)
+            const stageTotal = stageChapters.length * 3
             return (
-              <button
-                key={ch.id}
-                onClick={() => onNavigate(`/chapter/${ch.id}`)}
-                className="group flex flex-col justify-between rounded-2xl border border-[#E6DFD3] bg-[#FFFDF9] p-5 text-left shadow-[0_4px_20px_rgba(31,29,26,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#CFC5B4] hover:shadow-[0_10px_28px_rgba(31,29,26,0.08)] cursor-pointer"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-sm font-black text-white shadow-xs"
-                        style={{ backgroundColor: ch.accent }}
-                      >
-                        0{ch.id}
-                      </span>
-                      <div>
-                        <h3 className="text-base font-extrabold text-[#1F1D1A] group-hover:text-[#2563EB] transition">
-                          {ch.title}
-                        </h3>
-                        <p className="text-[11px] font-medium text-[#8B857C]">{ch.englishTitle}</p>
-                      </div>
-                    </div>
-                    {allDone && <CheckCircle2 className="h-5 w-5 shrink-0 text-[#16A34A]" />}
+              <section key={stage.id}>
+                <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-2">
+                  <div>
+                    <h3 className="text-base font-extrabold text-[#1F1D1A]">{stage.title}</h3>
+                    <p className="text-xs text-[#8B857C]">{stage.subtitle}</p>
                   </div>
-
-                  <div
-                    className="mt-3.5 inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-bold"
-                    style={{ backgroundColor: ch.accentBg, color: ch.accent }}
-                  >
-                    比喻：{ch.metaphor}
-                  </div>
-
-                  <p className="mt-2.5 text-xs leading-relaxed text-[#57534E]">{ch.shortDesc}</p>
-                </div>
-
-                <div className="mt-4 pt-3.5 border-t border-[#F0EAE0] flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    {[0, 1, 2].map((i) => (
-                      <span
-                        key={i}
-                        className="h-2 w-5 rounded-full transition"
-                        style={{
-                          backgroundColor: i < done ? '#16A34A' : '#E6DFD3',
-                        }}
-                      />
-                    ))}
-                    <span className="ml-1 font-mono text-[11px] font-bold text-[#8B857C]">
-                      {done}/3 关
-                    </span>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1F1D1A] group-hover:translate-x-0.5 transition">
-                    <span>进入</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                  <span className="rounded-full border border-[#E6DFD3] bg-[#FFFDF9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#57534E]">
+                    {stageDone} / {stageTotal} 关
                   </span>
                 </div>
-              </button>
+
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {stageChapters.map((ch) => {
+                    const done = countChapterCompleted(ch.id)
+                    const allDone = done === 3
+                    return (
+                      <button
+                        key={ch.id}
+                        onClick={() => onNavigate(`/chapter/${ch.id}`)}
+                        className="group flex flex-col justify-between rounded-2xl border border-[#E6DFD3] bg-[#FFFDF9] p-5 text-left shadow-[0_4px_20px_rgba(31,29,26,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#CFC5B4] hover:shadow-[0_10px_28px_rgba(31,29,26,0.08)] cursor-pointer"
+                      >
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-2.5">
+                              <span
+                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black text-white shadow-xs"
+                                style={{ backgroundColor: ch.accent }}
+                              >
+                                {String(ch.id).padStart(2, '0')}
+                              </span>
+                              <div>
+                                <h4 className="text-base font-extrabold text-[#1F1D1A] group-hover:text-[#2563EB] transition">
+                                  {ch.title}
+                                </h4>
+                                <p className="text-[11px] font-medium text-[#8B857C]">{ch.englishTitle}</p>
+                              </div>
+                            </div>
+                            {allDone && <CheckCircle2 className="h-5 w-5 shrink-0 text-[#16A34A]" />}
+                          </div>
+
+                          <div
+                            className="mt-3 inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-bold"
+                            style={{ backgroundColor: ch.accentBg, color: ch.accent }}
+                          >
+                            {ch.tagline}
+                          </div>
+
+                          <p className="mt-2 text-xs leading-relaxed text-[#57534E]">{ch.shortDesc}</p>
+                        </div>
+
+                        <div className="mt-4 pt-3.5 border-t border-[#F0EAE0] flex items-center justify-between">
+                          <div className="flex items-center gap-1.5">
+                            {[0, 1, 2].map((i) => (
+                              <span
+                                key={i}
+                                className="h-2 w-5 rounded-full transition"
+                                style={{
+                                  backgroundColor: i < done ? '#16A34A' : '#E6DFD3',
+                                }}
+                              />
+                            ))}
+                            <span className="ml-1 font-mono text-[11px] font-bold text-[#8B857C]">
+                              {done}/3 关
+                            </span>
+                          </div>
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1F1D1A] group-hover:translate-x-0.5 transition">
+                            <span>进入</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </span>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              </section>
             )
           })}
         </div>

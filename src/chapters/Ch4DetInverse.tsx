@@ -48,9 +48,9 @@ interface PresetSpec {
 
 const EXPLORE_PRESETS: PresetSpec[] = [
   { id: 'scale2', label: '放大 2x', mat: { a: 2, b: 0, c: 0, d: 2 }, accent: '#16A34A' },
-  { id: 'shear', label: '剪切（面积不变!）', mat: { a: 1, b: 0, c: 1.5, d: 1 }, accent: '#2563EB' },
-  { id: 'mirror', label: '镜像翻面 (det=-1)', mat: { a: -1, b: 0, c: 0, d: 1 }, accent: '#E85D4A' },
-  { id: 'squash', label: '降维压扁 (det=0)', mat: { a: 2, b: 1, c: 1, d: 0.5 }, accent: '#D97706' },
+  { id: 'shear', label: '错切 (面积不变)', mat: { a: 1, b: 0, c: 1.5, d: 1 }, accent: '#2563EB' },
+  { id: 'mirror', label: '翻面 (det=-1)', mat: { a: -1, b: 0, c: 0, d: 1 }, accent: '#E85D4A' },
+  { id: 'squash', label: '压成线 (det=0)', mat: { a: 2, b: 1, c: 1, d: 0.5 }, accent: '#D97706' },
   { id: 'reset', label: '还原', mat: IDENTITY_MAT, accent: '#57534E' },
 ]
 
@@ -331,7 +331,7 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
         // Target outline at Identity
         drawFoxTargetOutline(ctx, vp, IDENTITY_MAT, {
           color: isL2Solved ? '#16A34A' : PALETTE.violet,
-          label: isL2Solved ? '✓ 时光倒流成功' : '还原目标 I',
+          label: isL2Solved ? '✓ 还原成功' : '还原目标 I',
         })
 
         // Live combined result B * A
@@ -377,7 +377,7 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
           alpha: 0.92,
         })
         const lineTag = worldToScreen(vp, { x: -2.4, y: -1.55 })
-        drawPillLabel(ctx, lineTag.x, lineTag.y, 'det=0 陷阱：所有 A·x 被锁在这条线上', '#B45309', '#FFFBEB')
+        drawPillLabel(ctx, lineTag.x, lineTag.y, 'det=0：所有 A·x 都被压在这条线上', '#B45309', '#FFFBEB')
       }
 
       // Subtle dashed line connecting A*x to target b
@@ -462,7 +462,7 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
           {isRewinding && (
             <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-[#F0FDF4]/95 px-3 py-1 text-xs font-extrabold text-[#15803D] shadow-xs">
               <History className="h-3.5 w-3.5 animate-spin" />
-              正在乘以 A⁻¹ 时光倒流...
+              正在乘以 A⁻¹ 还原...
             </div>
           )}
         </>
@@ -557,12 +557,12 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
   const levels: [LevelSpec, LevelSpec, LevelSpec] = [
     {
       id: 'level1',
-      storageKey: 'ch4-1',
+      storageKey: 'ch5-1',
       badge: '热身关',
-      title: '掌控橡皮泥面积倍率',
-      goal: '拖动右侧画布上的红绿基向量 î 和 ĵ，把单位正方形橡皮泥既“翻个面”（负行列式），又拉成 2 倍面积，让行列式 det(A) = -2！',
-      hint: '把 î 和 ĵ 的左右相对顺序调反就能翻面（det 变负）！比如把红箭头 î 拖到 (-2, 0)，绿箭头 ĵ 保持在 (0, 1)，面积就是 2×1=2 且朝向翻面，det = -2！（答案不止一种哦）',
-      successText: '漂亮！只要翻了面且平行四边形面积等于 2，不管形状怎么斜，行列式都恰好是 -2！',
+      title: '控制面积与翻面',
+      goal: '拖动红绿基向量 î、ĵ，让单位方格翻面且面积为 2 倍（det(A) = -2）。',
+      hint: '把红箭头 î 拖到 (-2, 0)，绿箭头 ĵ 留在 (0, 1) 即可（答案不止一种）。',
+      successText: '只要翻了面且平行四边形面积为 2，无论怎么斜，行列式都是 -2。',
       isSolved: isL1Solved,
       onReset: () => setL1Mat(IDENTITY_MAT),
       controls: (
@@ -570,7 +570,7 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
           {/* Det Gauge */}
           <div className="rounded-xl border border-[#EAE2D6] bg-[#FAF7F0] p-3.5 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-[#3F3B36]">有向面积仪表盘 det(A)</span>
+              <span className="font-bold text-[#3F3B36]">有向面积 det(A)</span>
               <span
                 className={`font-mono text-sm font-extrabold tabular-nums ${
                   isL1Solved
@@ -609,7 +609,7 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
             <div className="flex justify-between font-mono text-[10px] font-bold text-[#8B857C]">
               <span>-4</span>
               <span className="text-[#7C3AED]">目标 -2</span>
-              <span>0 (压扁)</span>
+              <span>0 (压成线)</span>
               <span>+2</span>
               <span>+4</span>
             </div>
@@ -643,12 +643,12 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
     },
     {
       id: 'level2',
-      storageKey: 'ch4-2',
+      storageKey: 'ch5-2',
       badge: '实操关',
-      title: '启动时光倒流还原',
-      goal: '小狐狸被矩阵 A = [[2, 1], [0, 1]] 拉宽又推斜了！请亲手构造逆矩阵 B（直接拖拽画布上 B 的虚线红绿列，或微调下方滑块），让合成结果 B·A 把小狐狸严丝合缝送回紫色目标框 I！',
-      hint: 'A 先把横坐标拉长 2 倍并加了 1 倍的 y。想倒回去：B 的第 1 列应把横方向缩回一半 (0.5, 0)；第 2 列既要保持 y 不变，还要抵消掉向右推的偏移，试试 (-0.5, 1)！',
-      successText: '时光倒流机启动成功！你亲手配出了 A⁻¹ = [[0.5, -0.5], [0, 1]]，满足 A⁻¹·A = I！',
+      title: '亲手构造逆矩阵',
+      goal: '网格被 A = [[2, 1], [0, 1]] 变形了。调节逆矩阵 B，让 B·A 把小狐狸送回目标框 I。',
+      hint: 'B 第 1 列缩回横方向到 (0.5, 0)；第 2 列抵消错切，试试 (-0.5, 1)。',
+      successText: '你亲手配出了 A⁻¹ = [[0.5, -0.5], [0, 1]]，满足 A⁻¹·A = I！',
       isSolved: isL2Solved,
       onReset: () => setL2MatB(IDENTITY_MAT),
       controls: (
@@ -707,19 +707,19 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
           </div>
 
           <p className="text-[11px] text-[#78716C]">
-            小技巧：也可以直接拖拽画布上虚线标注的 <b>B 第1列 / 第2列</b>（已开启 0.25 吸附）。
+            也可直接拖拽画布上虚线的 <b>B 第1列 / 第2列</b>（0.25 吸附）。
           </p>
         </div>
       ),
     },
     {
       id: 'level3',
-      storageKey: 'ch4-3',
+      storageKey: 'ch5-3',
       badge: '脑洞关',
-      title: '逆推 Ax=b 与降维打击',
-      goal: '解方程 A·x = b 的几何本质是什么？就是寻找一个输入向量 x，让它经过矩阵 A 变换后正好落到金色目标点 b = (1, 2)！拖动蓝色箭头 x，把橙色输出 A·x 精准送进靶心。',
-      hint: '观察 A = [[2, -1], [1, 1]]，我们想让 2x₁ - x₂ = 1 且 x₁ + x₂ = 2。把两式相加得 3x₁ = 3，所以 x₁ = 1, x₂ = 1！把蓝色箭头拖到 (1, 1) 试试！',
-      successText: '解方程瞬间通透！只要 det(A) ≠ 0，每个目标点 b 都对应唯一解 x = A⁻¹b；一旦 det(A) = 0，空间被压成线，线外的目标将永远无解！',
+      title: '几何理解 Ax = b',
+      goal: '拖动蓝色输入 x，让变换后的橙色输出 A·x 命中目标点 b = (1, 2)。',
+      hint: 'A = [[2, -1], [1, 1]]，满足 2x₁ - x₂ = 1 且 x₁ + x₂ = 2 的解是 x = (1, 1)。',
+      successText: '只要 det(A) ≠ 0，任意 b 都有唯一解 x = A⁻¹b；若 det(A) = 0，线外的目标无解。',
       isSolved: isL3Solved,
       onReset: () => {
         setSingularDemo(false)
@@ -728,7 +728,7 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
       controls: (
         <div className="space-y-3">
           <div className="flex items-center justify-between rounded-xl border border-[#EAE2D6] bg-[#FAF7F0] px-3 py-2 text-xs">
-            <span className="font-bold text-[#57534E]">当前距离目标 b = (1, 2)</span>
+            <span className="font-bold text-[#57534E]">距离目标 b = (1, 2)</span>
             <span
               className={`font-mono text-sm font-extrabold tabular-nums ${
                 isL3Solved
@@ -754,8 +754,8 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
             <Zap className="h-4 w-4" />
             <span>
               {singularDemo
-                ? '切回正常矩阵 A（det = 3）继续通关'
-                : '试一下如果把 A 压扁成 det=0 会怎样？'}
+                ? '切回正常矩阵 A（det = 3）'
+                : '试试把 A 压成 det = 0 会怎样？'}
             </span>
           </button>
 
@@ -763,13 +763,9 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
             <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3 text-xs leading-relaxed text-[#92400E] animate-pop-in">
               <div className="flex items-start gap-2">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]" />
-                <div>
-                  <p className="font-extrabold">降维打击演示中（det = 0）！</p>
-                  <p className="mt-1">
-                    试着随便拖动蓝色 <b>x</b>：无论你怎么拖，橙色输出 <b>A·x</b>{' '}
-                    都被死死困在斜线上，永远够不到线外的金色目标 <b>b = (1, 2)</b>——这就是线性方程组<strong>无解</strong>的几何真相！
-                  </p>
-                </div>
+                <p>
+                  <strong>det = 0 不可逆：</strong>无论怎么拖蓝色 <b>x</b>，输出 <b>A·x</b> 都被压在斜线上，永远够不到线外的 <b>b</b>——这就是方程组无解的原因。
+                </p>
               </div>
             </div>
           )}
@@ -780,28 +776,23 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
 
   return (
     <ChapterLayout
-      chapterId={4}
+      chapterId={5}
       mode={mode}
       onModeChange={handleModeChange}
       onNavigate={onNavigate}
       metaphorIntro={
         <>
           <p>
-            把坐标系里原本 1×1 的单位小方块，想象成一块贴在画布上的<strong>橡皮泥</strong>。
-            当你拽动红绿基向量揉捏空间时，这块橡皮泥的面积变化倍率就是<strong>行列式 det(A)</strong>！
+            拖动红绿箭头，盯住中间的单位方格：<strong>行列式 det(A)</strong> 就是它面积放大了多少倍。
           </p>
-          <p>
-            如果面积变成<strong>负数</strong>，说明橡皮泥被整张<strong>翻到了背面</strong>；
-            如果面积变成<strong> 0</strong>，整片二维空间就遭受了<strong>“降维打击”</strong>
-            ——压成了一条细线，此时<strong>时光倒流机 A⁻¹</strong> 也会彻底卡死，再也复原不回去！
-          </p>
+          <p>试着把它翻面或压成一条线，再点「撤销变换 A⁻¹」看看能否还原。</p>
         </>
       }
       exploreControls={
         <div className="space-y-3.5">
           {/* Quick Presets */}
           <div className="space-y-1.5">
-            <div className="text-xs font-extrabold text-[#57534E]">一键揉捏预设</div>
+            <div className="text-xs font-extrabold text-[#57534E]">变换预设</div>
             <div className="flex flex-wrap gap-1.5">
               {EXPLORE_PRESETS.map((p) => (
                 <button
@@ -819,12 +810,12 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          {/* Time Rewind Machine Button */}
+          {/* Undo Transform (Inverse Matrix) Button */}
           <div className="rounded-xl border border-[#EAE2D6] bg-[#FAF7F0] p-3 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-extrabold text-[#1F1D1A]">时光倒流机 · 逆矩阵 A⁻¹</span>
+              <span className="font-extrabold text-[#1F1D1A]">撤销变换 · 逆矩阵 A⁻¹</span>
               <span className="font-mono text-[11px] font-bold text-[#78716C]">
-                {expInv ? `det(A⁻¹) = ${fmtNum(1 / expDet, 2)}` : '不存在（奇异）'}
+                {expInv ? `det(A⁻¹) = ${fmtNum(1 / expDet, 2)}` : '不存在（不可逆）'}
               </span>
             </div>
 
@@ -848,19 +839,16 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
               }`}
             >
               <History className={`h-4 w-4 ${isRewinding ? 'animate-spin' : ''}`} />
-              <span>启动时光倒流 (乘以 A⁻¹)</span>
+              <span>执行撤销变换（乘以 A⁻¹）</span>
             </button>
 
             {jamWarning && (
-              <div className="rounded-xl border border-[#F59E0B] bg-[#FFFBEB] p-3 text-xs leading-relaxed text-[#92400E] animate-pop-in">
+              <div className="rounded-xl border border-[#F59E0B] bg-[#FFFBEB] p-2.5 text-xs leading-relaxed text-[#92400E] animate-pop-in">
                 <div className="flex items-start gap-2">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]" />
-                  <div>
-                    <p className="font-extrabold">时光倒流机卡住了！</p>
-                    <p className="mt-0.5">
-                      空间已被压扁成一条线（det ≈ 0），原有信息彻底丢失，时光倒流机无法复原！
-                    </p>
-                  </div>
+                  <p>
+                    <strong>无法撤销：</strong>面积已压成 0，整张网格塌成了一条线，信息丢失后无法还原。
+                  </p>
                 </div>
               </div>
             )}
@@ -869,7 +857,7 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
           <div className="flex items-center justify-between text-[11px] text-[#78716C]">
             <span className="inline-flex items-center gap-1">
               <Sparkles className="h-3.5 w-3.5 text-[#16A34A]" />
-              试着把红绿箭头拖到共线，亲手触发降维打击
+              试着把红绿箭头拖到共线（det = 0）
             </span>
             <button
               onClick={() => handleApplyPreset(IDENTITY_MAT)}
@@ -882,22 +870,18 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
         </div>
       }
       formulaContent={
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           <p>
-            对于二维矩阵，<strong>行列式</strong>就是红绿两列围成的平行四边形的有向面积：
+            二维矩阵的<strong>行列式</strong>是两列围成的平行四边形有向面积（翻面为负）：
           </p>
           <MathFormula
             block
             tex="\det\begin{bmatrix}\textcolor{#E85D4A}{a} & \textcolor{#16A34A}{c}\\ \textcolor{#E85D4A}{b} & \textcolor{#16A34A}{d}\end{bmatrix} = \textcolor{#E85D4A}{a}\textcolor{#16A34A}{d} - \textcolor{#E85D4A}{b}\textcolor{#16A34A}{c}"
           />
           <p>
-            只要 <MathFormula tex="\det(A) \neq 0" />，空间就没有被压扁，一定存在唯一的<strong>逆矩阵</strong>把变形完美倒带回原状：
+            当 <MathFormula tex="\det(A) \neq 0" /> 时，存在唯一<strong>逆矩阵</strong>把变形精确撤销：
           </p>
           <MathFormula block tex="A^{-1}A = I = \begin{bmatrix}1 & 0\\ 0 & 1\end{bmatrix}" />
-          <p>
-            于是解线性方程组就相当于给目标向量 <MathFormula tex="\textcolor{#D97706}{\vec{b}}" />{' '}
-            按一次时光倒流键：
-          </p>
           <MathFormula
             block
             tex="A\textcolor{#2563EB}{\vec{x}} = \textcolor{#D97706}{\vec{b}} \implies \textcolor{#2563EB}{\vec{x}} = A^{-1}\textcolor{#D97706}{\vec{b}}"
@@ -906,10 +890,8 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
       }
       applicationNote={
         <p>
-          <strong>线性方程组求解</strong>是物理仿真与金融建模的核心；在{' '}
-          <strong>3D 游戏引擎</strong> 中，显卡用行列式的正负号做{' '}
-          <strong>正反面剔除（Backface Culling）</strong>，瞬间丢弃背对镜头、看不见的三角形面片；
-          在科学计算中，检测 <MathFormula tex="\det \approx 0" /> 则能提前预警<strong>奇异矩阵</strong>，防止程序除零崩溃！
+          <strong>方程组求解</strong>支撑着物理仿真与金融建模；<strong>3D 渲染</strong>用行列式正负判断三角形正反面（背面剔除）；科学计算中检测{' '}
+          <MathFormula tex="\det \approx 0" /> 可提前避免奇异矩阵导致的数值崩溃。
         </p>
       }
       levels={levels}
@@ -922,12 +904,12 @@ export const Ch4DetInverse: React.FC<Ch4DetInverseProps> = ({ onNavigate }) => {
           overlay={canvasOverlay}
           hint={
             mode === 'explore'
-              ? '拖拽红绿箭头改变橡皮泥面积与朝向，或点击左侧「启动时光倒流」'
+              ? '拖拽红绿箭头改变面积，或点击左侧「执行撤销变换」'
               : mode === 'level1'
-                ? '拖拽红绿箭头，让橡皮泥翻面且面积倍率正好等于 2（det = -2）'
+                ? '拖拽红绿箭头，让方格翻面且面积为 2（det = -2）'
                 : mode === 'level2'
-                  ? '拖拽虚线标注的 B 第1列 / 第2列（或调左侧滑块），让狐狸回到紫色目标框 I'
-                  : '拖拽蓝色输入箭头 x，让橙色输出 A·x 精准命中金色目标点 b = (1, 2)'
+                  ? '拖拽虚线 B 第 1/2 列，把狐狸还原进目标框 I'
+                  : '拖拽蓝色输入 x，让橙色输出 A·x 命中目标 b'
           }
         />
       }

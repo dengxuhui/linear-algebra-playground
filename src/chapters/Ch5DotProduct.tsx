@@ -393,12 +393,12 @@ export const Ch5DotProduct: React.FC<Ch5DotProductProps> = ({ onNavigate }) => {
   // Mood badge for dot product
   const moodBadge = useMemo(() => {
     if (Math.abs(dotVal) <= 0.16) {
-      return { text: '垂直零干扰 ≈ 0', color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE' }
+      return { text: '垂直正交 ≈ 0', color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE' }
     }
     if (dotVal > 0) {
-      return { text: '全力助攻 > 0', color: '#15803D', bg: '#F0FDF4', border: '#BBF7D0' }
+      return { text: '方向一致 > 0', color: '#15803D', bg: '#F0FDF4', border: '#BBF7D0' }
     }
-    return { text: '反向扯后腿 < 0', color: '#C2410C', bg: '#FFF7ED', border: '#FED7AA' }
+    return { text: '方向相反 < 0', color: '#C2410C', bg: '#FFF7ED', border: '#FED7AA' }
   }, [dotVal])
 
   // Canvas Handles
@@ -756,12 +756,12 @@ export const Ch5DotProduct: React.FC<Ch5DotProductProps> = ({ onNavigate }) => {
   const levels: [LevelSpec, LevelSpec, LevelSpec] = [
     {
       id: 'level1',
-      storageKey: 'ch5-1',
+      storageKey: 'ch7-1',
       badge: '热身关',
-      title: '找到零干扰正交方向',
-      goal: '绿色参考箭头 u = (2, 1) 已固定。请拖拽蓝色箭头 v（保持长度 ≥ 1），让它在 u 上完全没有影子——也就是点积 u · v 几乎为 0！',
-      hint: '点积 u · v = 2·vx + 1·vy。想要结果为 0，可以把蓝箭头拖到 (-1, 2) 或 (1, -2) 附近，让两根箭头成 90° 直角！',
-      successText: '漂亮！当两个向量互相垂直（正交）时，点积严格等于 0——谁也不顺着谁，谁也不妨碍谁。',
+      title: '找到正交方向',
+      goal: '固定 u = (2, 1)。拖动蓝色箭头 v（长度 ≥ 1），让金色影子完全消失（u · v ≈ 0）。',
+      hint: '把蓝箭头拖到 (-1, 2) 或 (1, -2) 附近，使两根箭头成 90° 直角。',
+      successText: '两向量互相垂直（正交）时，投影为 0，点积严格等于 0。',
       isSolved: lv1Solved,
       onReset: () => setLv1V(LV1_V_INIT),
       controls: (
@@ -811,18 +811,18 @@ export const Ch5DotProduct: React.FC<Ch5DotProductProps> = ({ onNavigate }) => {
     },
     {
       id: 'level2',
-      storageKey: 'ch5-2',
+      storageKey: 'ch7-2',
       badge: '实操关',
-      title: '精准控制阳光影子',
-      goal: '单位参考方向 u = (0.8, 0.6) 已经铺好，金色目标标尺位于影子长度 +2.5 处。拖拽蓝色箭头 v，让它的金色投影影子恰好落在 +2.5！',
-      hint: '因为 ||u|| = 1，影子长度就等于 u · v = 0.8·vx + 0.6·vy。只要把蓝箭头尖端拖到穿过金色目标点 (2.0, 1.5) 的虚线日光带上即可！',
-      successText: '太准了！你会发现整条垂直于 u 的虚线上的任意箭头，投下来的影子都是 +2.5——这就是点积“投影长度”的几何本质。',
+      title: '控制投影长度',
+      goal: '单位向量 u = (0.8, 0.6) 已固定。拖动蓝箭头 v，让金色影子长度恰好等于 +2.5。',
+      hint: '把 v 尖端拖到穿过目标点 (2.0, 1.5) 的那条垂直虚线上即可。',
+      successText: '垂直虚线上任意向量的投影都是 +2.5——点积在单位方向上就是影子长度。',
       isSolved: lv2Solved,
       onReset: () => setLv2V(LV2_V_INIT),
       controls: (
         <div className="space-y-3">
           <div className="flex items-center justify-between rounded-xl border border-[#EAE2D6] bg-[#FAF7F0] px-3 py-2.5 text-xs">
-            <span className="font-semibold text-[#57534E]">当前投影影子长度</span>
+            <span className="font-semibold text-[#57534E]">当前影子长度</span>
             <span
               className="font-mono text-base font-extrabold tabular-nums"
               style={{ color: lv2Solved ? '#16A34A' : '#D97706' }}
@@ -855,12 +855,12 @@ export const Ch5DotProduct: React.FC<Ch5DotProductProps> = ({ onNavigate }) => {
     },
     {
       id: 'level3',
-      storageKey: 'ch5-3',
+      storageKey: 'ch7-3',
       badge: '脑洞关',
-      title: 'AI 词向量语义雷达',
-      goal: '右侧是一个迷你 AI 词向量星空图。请拖动蓝色「查询探针」，同时命中「小猫」和「小狗」（余弦相似度都 ≥ 0.88 且霸榜 Top-2），同时让「芯片」相似度 < 0！',
-      hint: '直接把蓝色探针从左下角拖向右上角「动物组」，瞄准「小猫」和「小狗」正中间的夹角方向，稍微避开上方的「小狐狸」。',
-      successText: '语义检索命中！大模型做知识库问答时，就是把你的提问变成高维“查询探针”，用余弦相似度瞬间找出夹角最近的答案。',
+      title: 'AI 语义检索挑战',
+      goal: '拖动蓝色查询探针，让「小猫」「小狗」霸榜 Top-2（≥ 0.88），且「芯片」相似度 < 0。',
+      hint: '把探针拖到右上角「动物组」，瞄准「小猫」与「小狗」中间的夹角方向。',
+      successText: '大模型知识库检索就是把提问转为向量，通过余弦相似度找夹角最近的答案。',
       isSolved: lv3Solved,
       onReset: () => setLv3Query(LV3_QUERY_INIT),
       controls: (
@@ -879,12 +879,12 @@ export const Ch5DotProduct: React.FC<Ch5DotProductProps> = ({ onNavigate }) => {
               },
               {
                 ok: lv3CatSim.top2IsCatDog,
-                label: '「小猫」与「小狗」霸榜 Top-2',
-                val: lv3CatSim.top2IsCatDog ? '已霸榜' : '未达标',
+                label: '「小猫」「小狗」排前两名',
+                val: lv3CatSim.top2IsCatDog ? '已达成' : '未达标',
               },
               {
                 ok: lv3CatSim.chipSim < 0,
-                label: '「芯片」余弦相似度 < 0（完全无关）',
+                label: '「芯片」相似度 < 0',
                 val: fmtNum(lv3CatSim.chipSim, 2),
               },
             ].map((cond) => (
@@ -959,21 +959,30 @@ export const Ch5DotProduct: React.FC<Ch5DotProductProps> = ({ onNavigate }) => {
 
   return (
     <ChapterLayout
-      chapterId={5}
+      chapterId={7}
       mode={mode}
       onModeChange={setMode}
       onNavigate={onNavigate}
       metaphorIntro={
-        <>
-          <p>
-            想象正午的阳光垂直照在<strong className="text-[#16A34A]">绿色跑道 u</strong> 上，
-            <strong className="text-[#2563EB]">蓝色箭头 v</strong> 会在跑道上投下一道
-            <strong className="text-[#D97706]">金色影子</strong>。
-          </p>
-          <p>
-            <strong>点积（Dot Product）</strong>衡量的是两个方向的<strong>默契程度</strong>：方向越一致，影子越长、点积越大；正好垂直时，影子和点积都是 0；反着来就会变成负数“扯后腿”！去掉长度影响后，它就成了驱动现代 AI 搜索的<strong>余弦相似度</strong>。
-          </p>
-        </>
+        exploreTab === 'shadow' ? (
+          <>
+            <p>
+              阳光垂直照在<strong className="text-[#16A34A]">绿色方向 u</strong> 上，
+              <strong className="text-[#2563EB]">蓝色向量 v</strong> 投下一道
+              <strong className="text-[#D97706]">金色影子</strong>。
+            </p>
+            <p>
+              拖动 <strong>v</strong> 绕一圈，看<strong>点积</strong>如何用正、零、负衡量两个方向的一致程度。
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              去掉长度影响后，点积就变成<strong>余弦相似度</strong>——只看两个方向的夹角有多接近。
+            </p>
+            <p>拖动蓝色探针或点击画布，体验大模型如何按方向检索语义相近的词。</p>
+          </>
+        )
       }
       exploreControls={
         <div className="space-y-4">
@@ -988,7 +997,7 @@ export const Ch5DotProduct: React.FC<Ch5DotProductProps> = ({ onNavigate }) => {
               }`}
             >
               <Sun className="h-3.5 w-3.5 text-[#D97706]" />
-              <span>阳光影子实验</span>
+              <span>投影与点积</span>
             </button>
             <button
               onClick={() => setExploreTab('radar')}
@@ -999,7 +1008,7 @@ export const Ch5DotProduct: React.FC<Ch5DotProductProps> = ({ onNavigate }) => {
               }`}
             >
               <Compass className="h-3.5 w-3.5 text-[#7C3AED]" />
-              <span>AI 词向量雷达</span>
+              <span>AI 词向量应用</span>
             </button>
           </div>
 
@@ -1008,9 +1017,9 @@ export const Ch5DotProduct: React.FC<Ch5DotProductProps> = ({ onNavigate }) => {
               {/* Quick Presets */}
               <div className="flex flex-wrap gap-1.5">
                 {[
-                  { label: '同向助攻', u: { x: 2.5, y: 1.0 }, v: { x: 2.5, y: 1.5 } },
-                  { label: '垂直正交 90°', u: { x: 2.0, y: 1.0 }, v: { x: -1.0, y: 2.0 } },
-                  { label: '反向扯后腿', u: { x: 2.5, y: 0.5 }, v: { x: -2.0, y: 1.2 } },
+                  { label: '同向', u: { x: 2.5, y: 1.0 }, v: { x: 2.5, y: 1.5 } },
+                  { label: '垂直 90°', u: { x: 2.0, y: 1.0 }, v: { x: -1.0, y: 2.0 } },
+                  { label: '反向', u: { x: 2.5, y: 0.5 }, v: { x: -2.0, y: 1.2 } },
                   { label: '重置', u: { x: 2.5, y: 1.0 }, v: { x: 2.0, y: 2.5 } },
                 ].map((preset) => (
                   <button
@@ -1110,16 +1119,16 @@ export const Ch5DotProduct: React.FC<Ch5DotProductProps> = ({ onNavigate }) => {
         </div>
       }
       formulaContent={
-        <div className="space-y-2.5">
-          <p className="text-xs text-[#57534E]">
-            点积既可以用坐标直接相乘相加，也等价于“两箭头长度 × 夹角余弦”：
+        <div className="space-y-2">
+          <p className="text-[#57534E]">
+            点积等于坐标相乘相加，也等于“两长度 × 夹角余弦”：
           </p>
           <MathFormula
             block
             tex="\textcolor{#16A34A}{\vec{u}} \cdot \textcolor{#2563EB}{\vec{v}} = \textcolor{#16A34A}{u_x}\textcolor{#2563EB}{v_x} + \textcolor{#16A34A}{u_y}\textcolor{#2563EB}{v_y} = \|\textcolor{#16A34A}{\vec{u}}\|\,\|\textcolor{#2563EB}{\vec{v}}\|\cos\theta"
           />
-          <p className="text-xs text-[#57534E]">
-            把长度除掉，就得到只看方向默契度、不受长短干扰的<strong>余弦相似度</strong>：
+          <p className="text-[#57534E]">
+            除以各自长度后，得到只看方向的<strong>余弦相似度</strong>：
           </p>
           <MathFormula
             block
@@ -1129,9 +1138,7 @@ export const Ch5DotProduct: React.FC<Ch5DotProductProps> = ({ onNavigate }) => {
       }
       applicationNote={
         <p>
-          <strong>大模型 Embedding 语义检索</strong>把每段文字映射成上千维向量，通过余弦相似度毫秒级召回最相关内容；
-          <strong>推荐系统</strong>用用户兴趣向量与商品向量的点积预测点击意愿；
-          <strong>3D 游戏光照（Lambert 漫反射）</strong>则用物体表面法线与光线方向的点积实时计算明暗阴影。
+          <strong>大模型语义检索</strong>用余弦相似度召回相近文档；<strong>推荐系统</strong>用用户与商品向量点积预测偏好；<strong>3D 光照</strong>用法线与光线方向的点积计算明暗。
         </p>
       }
       levels={levels}
@@ -1145,10 +1152,10 @@ export const Ch5DotProduct: React.FC<Ch5DotProductProps> = ({ onNavigate }) => {
           overlay={canvasOverlay}
           hint={
             isRadarCanvas
-              ? '拖动蓝色「查询探针」或在星空图任意位置点击，实时观察余弦相似度排行'
+              ? '拖动蓝色探针或点击画布，查看实时相似度排行'
               : mode === 'explore'
-                ? '直接拖拽绿色 u 或蓝色 v 的圆点，观察金色阳光影子与点积的同步变化'
-                : '拖拽蓝色箭头 v 的圆点完成本关目标'
+                ? '拖拽绿色 u 或蓝色 v，观察影子与点积变化'
+                : '拖拽蓝色箭头 v 完成目标'
           }
         />
       }

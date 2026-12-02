@@ -137,6 +137,7 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
   const [progress, setProgress] = useState<number>(2)
   const [isPlaying, setIsPlaying] = useState<boolean>(false)
   const [showReverseGhost, setShowReverseGhost] = useState<boolean>(true)
+  const [inspectedCell, setInspectedCell] = useState<[0 | 1, 0 | 1] | null>(null)
 
   // Level 1 state (start empty -> Identity, unsolved)
   const [l1Step1, setL1Step1] = useState<ActionId | null>(null)
@@ -478,7 +479,7 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
               <span
                 className={`font-bold ${solved ? 'text-[#16A34A]' : 'text-[#8B857C]'}`}
               >
-                {solved ? '✓ 命中目标' : '继续调整积木'}
+                {solved ? '✓ 命中目标' : '继续调整变换'}
               </span>
             }
           />
@@ -580,10 +581,10 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
       id: 'level1',
       storageKey: 'ch3-1',
       badge: '热身关',
-      title: '积木流水线拼装',
-      goal: '观察右侧紫色虚线轮廓里的目标小狐狸：它明显变得又高又细，而且朝向转了 90°！请挑选「第 1 步 B」和「第 2 步 A」两块动作积木，让小狐狸刚好滑进目标轮廓。',
-      hint: '先想小狐狸的“变长”发生在哪个方向：如果先把原本朝右的小狐狸「横向拉长 2x」，再整体「逆时针转 90°」，拉长的身体就会竖起来！',
-      successText: '太棒了！先横向拉长 2x（B），再逆时针转 90°（A），合起来就是矩阵 A · B！',
+      title: '组合两步变换',
+      goal: '选出「第 1 步 B」和「第 2 步 A」，让小狐狸经两步变换落进紫色目标框。',
+      hint: '先「横向拉长 2x」（B），再「逆时针转 90°」（A），拉长的身体就会竖起来。',
+      successText: '先做 B 再做 A，合成效果就是矩阵乘积 A · B。',
       isSolved: isL1Solved,
       onReset: () => {
         setL1Step1(null)
@@ -622,7 +623,7 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
               className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#E6DFD3] bg-[#FAF8F4] px-3 py-2 text-xs font-bold text-[#3F3B36] transition hover:bg-[#F3EFE7] cursor-pointer"
             >
               <Play className="h-3.5 w-3.5 text-[#D97706]" />
-              重播两步动画
+              重播动画
             </button>
             <button
               onClick={() => {
@@ -634,7 +635,7 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
               className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#E6DFD3] bg-[#FAF8F4] px-3 py-2 text-xs font-bold text-[#3F3B36] transition hover:bg-[#F3EFE7] cursor-pointer"
             >
               <ArrowLeftRight className="h-3.5 w-3.5 text-[#7C3AED]" />
-              对调两步顺序
+              对调顺序
             </button>
           </div>
         </div>
@@ -644,10 +645,10 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
       id: 'level2',
       storageKey: 'ch3-2',
       badge: '实操关',
-      title: '颠倒顺序的秘密',
-      goal: '流水线上已经放好了「逆时针转 90°」和「水平错切」两块积木，但小狐狸竟然歪到了完全不同的位置！试试调整它们的先后顺序，看看为何 AB ≠ BA。',
-      hint: '现在是「先转 90°，再水平错切」，错切把已经转正的头向右推歪了；如果改成「先水平错切（B），再逆时针转 90°（A）」，整个斜着的狐狸就会一起旋转！',
-      successText: '你亲眼见证了矩阵乘法的灵魂特性：顺序不同，结果截然不同（AB ≠ BA）！',
+      title: '颠倒顺序对比',
+      goal: '已选好「转 90°」和「水平错切」，但位置不对。对调它们的顺序，观察为何 AB ≠ BA。',
+      hint: '把顺序改为「先水平错切（B），再逆时针转 90°（A）」。',
+      successText: '同样两个变换，先后次序一换，最终姿态就截然不同（AB ≠ BA）。',
       isSolved: isL2Solved,
       onReset: () => {
         setL2Step1('rot90')
@@ -659,7 +660,7 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
         <div className="space-y-3">
           <div className="flex items-center justify-between rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-xs text-[#92400E]">
             <span>
-              当前顺序：先 <b>{CARD_MAP[l2Step1].shortLabel}</b> → 后{' '}
+              当前：先 <b>{CARD_MAP[l2Step1].shortLabel}</b> → 后{' '}
               <b>{CARD_MAP[l2Step2].shortLabel}</b>
             </span>
             <button
@@ -672,7 +673,7 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
               className="inline-flex items-center gap-1 rounded-lg bg-[#D97706] px-2.5 py-1 text-xs font-bold text-white shadow-xs transition hover:brightness-105 cursor-pointer"
             >
               <ArrowLeftRight className="h-3.5 w-3.5" />
-              一键对调顺序
+              一键对调
             </button>
           </div>
           {renderActionPicker(
@@ -703,7 +704,7 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
             className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E6DFD3] bg-[#FAF8F4] px-3 py-2 text-xs font-bold text-[#3F3B36] transition hover:bg-[#F3EFE7] cursor-pointer"
           >
             <Play className="h-3.5 w-3.5 text-[#D97706]" />
-            分步播放当前流水线
+            分步重播
           </button>
         </div>
       ),
@@ -712,21 +713,16 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
       id: 'level3',
       storageKey: 'ch3-3',
       badge: '脑洞关',
-      title: '单矩阵复刻复合动作',
-      goal: '不用积木卡！紫色虚线框代表「先横向拉长 2x，再水平错切」的合成效果。请直接在右侧画布拖拽红绿基向量 î 和 ĵ，亲手造出等价的单个复合矩阵！',
-      hint: '跟着两根基向量走一遍流水线：î = (1, 0) 先横向拉长 2x 变成 (2, 0)，再水平错切（高度 y=0 不受影响）仍在 (2, 0)；ĵ = (0, 1) 先横拉不变，再水平错切向右挪 1 格变成 (1, 1)！',
-      successText: '彻底打通！连续做两次变换，最终永远等价于一个合成矩阵——它的两列就是 î 和 ĵ 经过流水线后的最终落点！',
+      title: '单矩阵复刻复合变换',
+      goal: '目标框是「先横拉 2x，再水平错切」的效果。直接拖动 î、ĵ，用单个矩阵一次达成。',
+      hint: 'î=(1,0) 横拉变 (2,0)，错切后仍在 (2,0)；ĵ=(0,1) 横拉不变，错切后到 (1,1)。',
+      successText: '连续两次变换等价于一个合成矩阵，它的两列正是 î 和 ĵ 最终的落点。',
       isSolved: isL3Solved,
       onReset: () => setL3Mat(IDENTITY_MAT),
       controls: (
         <div className="space-y-3">
-          <div className="rounded-xl border border-[#EAE2D6] bg-[#FAF7F0] p-3 text-xs leading-relaxed text-[#57534E]">
-            <p className="font-bold text-[#1F1D1A]">目标流水线：先横向拉长 2x，再水平错切</p>
-            <p className="mt-1">
-              试着在脑海里追踪两根基础坐标轴的去向，然后直接拖动右侧画布上的{' '}
-              <span className="font-bold text-[#E85D4A]">红箭头 î</span> 与{' '}
-              <span className="font-bold text-[#16A34A]">绿箭头 ĵ</span>：
-            </p>
+          <div className="rounded-xl border border-[#EAE2D6] bg-[#FAF7F0] px-3 py-2 text-xs text-[#57534E]">
+            <span className="font-bold text-[#1F1D1A]">目标：先横向拉长 2x → 再水平错切</span>
           </div>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F0] px-3 py-2">
@@ -743,13 +739,13 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
             </div>
           </div>
           <div className="flex items-center justify-between text-xs text-[#78716C]">
-            <span>已开启 0.5 网格磁吸，松手即对齐</span>
+            <span>已开启 0.5 网格磁吸</span>
             <button
               onClick={() => setL3Mat(IDENTITY_MAT)}
               className="inline-flex items-center gap-1 font-bold text-[#57534E] hover:text-[#1F1D1A] cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              复位基向量
+              复位
             </button>
           </div>
         </div>
@@ -766,16 +762,12 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
       metaphorIntro={
         <>
           <p>
-            早上出门时，<strong>「先穿袜子，再穿鞋」</strong>很顺脚；可要是反过来{' '}
-            <strong>「先穿鞋，再穿袜子」</strong>，画面就完全不对劲了！
-          </p>
-          <p>
-            <strong>矩阵乘法</strong>就是一条<strong>动作积木流水线</strong>：写下{' '}
-            <MathFormula tex="\textcolor{#2563EB}{A}\textcolor{#D97706}{B}" />{' '}
-            时，是从右往左依次加工——先执行右边的动作{' '}
-            <strong className="text-[#D97706]">B</strong>，再在结果上接着执行左边的动作{' '}
+            矩阵乘法就是<strong>连续做两次网格变换</strong>：写下{' '}
+            <MathFormula tex="\textcolor{#2563EB}{A}\textcolor{#D97706}{B}" /> 时从右往左执行——先做{' '}
+            <strong className="text-[#D97706]">B</strong>，再做{' '}
             <strong className="text-[#2563EB]">A</strong>。
           </p>
+          <p>就像先穿袜子再穿鞋，顺序一换结果往往不同——点「一键对调」看看紫色对照框。</p>
         </>
       }
       exploreControls={
@@ -816,7 +808,7 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
             <WarmSlider
               label={
                 <span className="inline-flex items-center gap-1.5">
-                  <span>流水线时间轴</span>
+                  <span>变换进度</span>
                   <span className="rounded-md bg-[#FFFDF9] px-1.5 py-0.5 text-[10px] font-semibold text-[#78716C]">
                     {progress <= 1 ? '0→1 执行 B' : '1→2 执行 A'}
                   </span>
@@ -874,7 +866,7 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
               ) : (
                 <EyeOff className="h-3.5 w-3.5 text-[#A8A29E]" />
               )}
-              <span>叠显反向顺序 (BA) 虚线对照</span>
+              <span>显示反序 (BA) 虚线对照</span>
             </button>
             <span
               className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
@@ -892,38 +884,128 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
             className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#D6CEC0] py-1.5 text-[11px] font-semibold text-[#78716C] hover:border-[#B8AE9E] hover:text-[#1F1D1A] cursor-pointer"
           >
             <Sparkles className="h-3 w-3 text-[#D97706]" />
-            从头再看一遍两步变形
+            从头重播两步变形
           </button>
+
+          {/* Interactive Row x Col Dot-Product Inspector */}
+          <div className="rounded-xl border border-[#EAE2D6] bg-[#FAF7F0] p-3 space-y-2">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="font-extrabold text-[#3F3B36]">行 × 列手算透视（点击结果格子）</span>
+              <span className="font-mono text-[#8B857C]">Cᵢⱼ = A第i行 · B第j列</span>
+            </div>
+            <div className="flex items-center justify-center gap-2 font-mono text-xs tabular-nums">
+              {/* Matrix A */}
+              <div className="grid grid-cols-2 gap-1 rounded-lg border border-[#E6DFD3] bg-[#FFFDF9] p-1.5">
+                {(
+                  [
+                    [expA.a, expA.c],
+                    [expA.b, expA.d],
+                  ] as const
+                ).map((row, r) =>
+                  row.map((val, c) => (
+                    <span
+                      key={`a-${r}-${c}`}
+                      className={`w-9 rounded px-1 py-0.5 text-center font-bold transition ${
+                        inspectedCell && inspectedCell[0] === r
+                          ? 'bg-[#DBEAFE] text-[#1D4ED8]'
+                          : 'text-[#57534E]'
+                      }`}
+                    >
+                      {fmtNum(val, 1)}
+                    </span>
+                  )),
+                )}
+              </div>
+              <span className="font-black text-[#8B857C]">×</span>
+              {/* Matrix B */}
+              <div className="grid grid-cols-2 gap-1 rounded-lg border border-[#E6DFD3] bg-[#FFFDF9] p-1.5">
+                {(
+                  [
+                    [expB.a, expB.c],
+                    [expB.b, expB.d],
+                  ] as const
+                ).map((row, r) =>
+                  row.map((val, c) => (
+                    <span
+                      key={`b-${r}-${c}`}
+                      className={`w-9 rounded px-1 py-0.5 text-center font-bold transition ${
+                        inspectedCell && inspectedCell[1] === c
+                          ? 'bg-[#FEF3C7] text-[#B45309]'
+                          : 'text-[#57534E]'
+                      }`}
+                    >
+                      {fmtNum(val, 1)}
+                    </span>
+                  )),
+                )}
+              </div>
+              <span className="font-black text-[#8B857C]">=</span>
+              {/* Result Matrix AB (clickable cells) */}
+              <div className="grid grid-cols-2 gap-1 rounded-lg border border-[#D6CEC0] bg-[#FFFDF9] p-1.5">
+                {(
+                  [
+                    [expAB.a, expAB.c],
+                    [expAB.b, expAB.d],
+                  ] as const
+                ).map((row, r) =>
+                  row.map((val, c) => {
+                    const active = inspectedCell?.[0] === r && inspectedCell?.[1] === c
+                    return (
+                      <button
+                        key={`ab-${r}-${c}`}
+                        onClick={() =>
+                          setInspectedCell(active ? null : [r as 0 | 1, c as 0 | 1])
+                        }
+                        className={`w-9 rounded px-1 py-0.5 text-center font-extrabold transition cursor-pointer ${
+                          active
+                            ? 'bg-[#1F1D1A] text-white'
+                            : 'bg-[#FAF7F0] text-[#1F1D1A] hover:bg-[#EFEAE0]'
+                        }`}
+                      >
+                        {fmtNum(val, 1)}
+                      </button>
+                    )
+                  }),
+                )}
+              </div>
+            </div>
+            {inspectedCell && (() => {
+              const [r, c] = inspectedCell
+              const aRow = r === 0 ? [expA.a, expA.c] : [expA.b, expA.d]
+              const bCol = c === 0 ? [expB.a, expB.b] : [expB.c, expB.d]
+              const res = aRow[0] * bCol[0] + aRow[1] * bCol[1]
+              return (
+                <div className="rounded-lg bg-[#FFFDF9] border border-[#EAE2D6] px-2.5 py-1.5 text-center font-mono text-[11px] font-bold text-[#3F3B36] tabular-nums animate-pop-in">
+                  第 {r + 1} 行 · 第 {c + 1} 列 = ({fmtNum(aRow[0], 1)})×({fmtNum(bCol[0], 1)}) + (
+                  {fmtNum(aRow[1], 1)})×({fmtNum(bCol[1], 1)}) ={' '}
+                  <span className="text-[#D97706]">{fmtNum(res, 1)}</span>
+                </div>
+              )
+            })()}
+          </div>
         </div>
       }
       formulaContent={
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           <p>
-            把向量 <MathFormula tex="\vec{v}" /> 送进流水线时，离{' '}
-            <MathFormula tex="\vec{v}" /> 最近的右边矩阵先作用，所以顺序是<strong>从右向左读</strong>
-            ：
+            离向量 <MathFormula tex="\vec{v}" /> 最近的右边矩阵先作用，因此顺序<strong>从右向左读</strong>：
           </p>
           <MathFormula
             block
             tex="\textcolor{#2563EB}{A}\textcolor{#D97706}{B}\vec{v} = \textcolor{#2563EB}{A}\big(\textcolor{#D97706}{B}\vec{v}\big)"
           />
           <p>
-            两步合成矩阵 <MathFormula tex="AB" /> 的两列，其实就是把{' '}
-            <MathFormula tex="\textcolor{#E85D4A}{\hat{\imath}}" /> 和{' '}
-            <MathFormula tex="\textcolor{#16A34A}{\hat{\jmath}}" /> 依次经过{' '}
-            <MathFormula tex="B" /> 和 <MathFormula tex="A" /> 后的最终位置。因为动作先后次序会影响空间朝向，矩阵乘法一般<strong>不满足交换律</strong>：
+            代数上每个元素都是<strong>行与列的点积</strong>；矩阵乘法满足结合律，但一般<strong>不满足交换律</strong>，且转置倒序：
           </p>
           <MathFormula
             block
-            tex="\textcolor{#2563EB}{A}\textcolor{#D97706}{B} \neq \textcolor{#D97706}{B}\textcolor{#2563EB}{A}"
+            tex="\textcolor{#2563EB}{A}\textcolor{#D97706}{B} \neq \textcolor{#D97706}{B}\textcolor{#2563EB}{A}, \qquad (AB)^T = B^T A^T"
           />
         </div>
       }
       applicationNote={
         <p>
-          在 <strong>3D 游戏角色骨骼动画</strong> 中，角色抬起手臂会依次叠加「缩放 → 旋转 → 平移」矩阵；
-          在 <strong>GPU 图形渲染管线</strong> 里，模型、相机与投影矩阵会提前相乘合成一个 MVP
-          总矩阵，这样千百万个顶点只需做一次矩阵乘法就能完成整条流水线！
+          <strong>3D 骨骼动画</strong>会连续叠加缩放、旋转与平移矩阵；<strong>GPU 渲染管线</strong>会把模型、相机与投影矩阵预乘成一个总矩阵，一次乘法即可变换所有顶点。
         </p>
       }
       levels={levels}
@@ -936,10 +1018,10 @@ export const Ch3Multiply: React.FC<Ch3MultiplyProps> = ({ onNavigate }) => {
           overlay={canvasOverlay}
           hint={
             mode === 'level3'
-              ? '拖拽红色 î 与绿色 ĵ 箭头，把小狐狸严丝合缝地放进紫色目标框'
+              ? '拖拽 î、ĵ 箭头，将小狐狸放进紫色目标框'
               : mode === 'explore'
-                ? '拖动左侧时间轴或点击「一键对调」，对比实心狐狸 AB 与紫色虚线 BA'
-                : '在左侧选择两块动作积木，观察小狐狸如何分两步滑向紫色目标框'
+                ? '拖动进度条或点击「一键对调」，对比 AB 与 BA'
+                : '在左侧选择两步变换，让小狐狸落入目标框'
           }
         />
       }

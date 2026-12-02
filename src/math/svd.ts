@@ -692,19 +692,19 @@ export function createBuiltInSampleCanvases(): SampleCanvasSpec[] {
     {
       id: 'geometric',
       name: '极简几何旗帜',
-      desc: '横平竖直的蒙德里安色块——天生极低秩，仅需前 3~4 个奇异值就能几乎完美还原！',
+      desc: '横平竖直的规整色块，极低秩，前 3~4 层即可近乎完整还原。',
       canvas: buildGeometricCanvas(80),
     },
     {
       id: 'sunset',
       name: '暖色日落山峦',
-      desc: '渐变晚霞、层叠群山与湖面倒影——像真实照片一样，前 10% 奇异值就能留住 90%+ 精华！',
+      desc: '渐变晚霞与群山倒影，前 10% 奇异值即可留住 90%+ 主体信息。',
       canvas: buildSunsetCanvas(80),
     },
     {
       id: 'noisy',
       name: '高频纹理噪点',
-      desc: '随机像素与斜向彩屑——信息均匀摊平在所有奇异值上，很难用少量秩来压缩！',
+      desc: '随机杂乱纹理，能量分散在所有奇异值上，很难低秩压缩。',
       canvas: buildNoisyCanvas(80),
     },
   ]

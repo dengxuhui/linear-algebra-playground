@@ -81,21 +81,21 @@ const EXPLORE_PRESETS: Array<{
   b: number
 }> = [
   {
-    label: '标准东西/南北',
+    label: '标准正交',
     u: { x: 1, y: 0 },
     v: { x: 0, y: 1 },
     a: 2,
     b: 1,
   },
   {
-    label: '斜交地铁线 (2,1) & (-1,1)',
+    label: '斜交基',
     u: { x: 2, y: 1 },
     v: { x: -1, y: 1 },
     a: 1.5,
     b: 1,
   },
   {
-    label: '共线塌缩 (1,0.5) & (2,1)',
+    label: '共线塌缩',
     u: { x: 1, y: 0.5 },
     v: { x: 2, y: 1 },
     a: 1,
@@ -302,14 +302,14 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
         ctx.restore()
       }
 
-      // Target treasure point in level modes
+      // Target point in level modes
       if (activeTarget) {
         drawPointTarget(ctx, vp, activeTarget, {
           color: PALETTE.gold,
           hit: activeTargetHit,
           label: activeTargetHit
-            ? '找到宝藏！'
-            : `宝藏 (${fmtNum(activeTarget.x, 1)}, ${fmtNum(activeTarget.y, 1)})`,
+            ? '已到达！'
+            : `目标 (${fmtNum(activeTarget.x, 1)}, ${fmtNum(activeTarget.y, 1)})`,
         })
       }
 
@@ -361,16 +361,16 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
       id: 'level1',
       storageKey: 'ch1-1',
       badge: '热身关',
-      title: '标准指令寻宝',
-      goal: '当前使用标准东西/南北线路 u=(1,0)、v=(0,1)。调整步数滑块 a 与 b，让蓝色合成箭头 w 精准停在金色宝藏点 (3, -2) 上！',
-      hint: '东西方向 u=(1,0) 负责左右，向东走 3 步（a = 3）；南北方向 v=(0,1) 负责上下，向南退 2 步（b = -2）。',
-      successText: '漂亮！坐标 (3, -2) 的本质就是：沿 u 走 3 步，再沿 v 倒退 2 步。',
+      title: '标准方向抵达',
+      goal: '调节步数 a 和 b，让蓝色合成向量 w 抵达目标点 (3, -2)。',
+      hint: 'u=(1,0) 控左右，设 a = 3；v=(0,1) 控上下，设 b = -2。',
+      successText: '坐标 (3, -2) 的本质，就是沿 u 走 3 步、沿 v 退 2 步。',
       isSolved: l1Solved,
       onReset: () => setLevel1State(LEVEL1_INITIAL),
       controls: (
         <div className="space-y-3.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-[#57534E]">当前距离宝藏</span>
+            <span className="font-bold text-[#57534E]">距离目标</span>
             <span
               className="rounded-full px-2.5 py-0.5 font-mono font-extrabold tabular-nums"
               style={{
@@ -384,7 +384,7 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
           <WarmSlider
             label={
               <span>
-                1 号线步数 <span className="text-[#E85D4A]">a</span>（沿 u = (1, 0)）
+                步数 <span className="text-[#E85D4A]">a</span>（沿 u = (1, 0)）
               </span>
             }
             value={level1State.a}
@@ -397,7 +397,7 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
           <WarmSlider
             label={
               <span>
-                2 号线步数 <span className="text-[#16A34A]">b</span>（沿 v = (0, 1)）
+                步数 <span className="text-[#16A34A]">b</span>（沿 v = (0, 1)）
               </span>
             }
             value={level1State.b}
@@ -414,16 +414,16 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
       id: 'level2',
       storageKey: 'ch1-2',
       badge: '实操关',
-      title: '斜交地铁组合',
-      goal: '城市地铁不一定要正南正北！现在 1 号线指向 u=(2,1)，2 号线指向 v=(-1,1)。通过组合步数 a 和 b，把蓝色终点送到 (3, 3) 吧！',
-      hint: '试试先沿红线走 2 步（a = 2）到达 (4, 2)，再沿绿线走 1 步（b = 1）就能刚好拐到 (3, 3)！',
-      successText: '太棒了！哪怕两条路线斜着交错，只要不共线，它们照样能像新坐标系一样覆盖全城！',
+      title: '斜交方向组合',
+      goal: '基础方向换成斜交的 u=(2,1) 和 v=(-1,1)，调节 a、b 抵达 (3, 3)。',
+      hint: '先沿 u 走 2 步（a = 2）到 (4, 2)，再沿 v 走 1 步（b = 1）即到 (3, 3)。',
+      successText: '只要两根向量不共线，斜着一样能拼出平面上任意一点。',
       isSolved: l2Solved,
       onReset: () => setLevel2State(LEVEL2_INITIAL),
       controls: (
         <div className="space-y-3.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-[#57534E]">当前距离宝藏</span>
+            <span className="font-bold text-[#57534E]">距离目标</span>
             <span
               className="rounded-full px-2.5 py-0.5 font-mono font-extrabold tabular-nums"
               style={{
@@ -437,7 +437,7 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
           <WarmSlider
             label={
               <span>
-                斜向 1 号线步数 <span className="text-[#E85D4A]">a</span>（u = (2, 1)）
+                步数 <span className="text-[#E85D4A]">a</span>（u = (2, 1)）
               </span>
             }
             value={level2State.a}
@@ -450,7 +450,7 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
           <WarmSlider
             label={
               <span>
-                斜向 2 号线步数 <span className="text-[#16A34A]">b</span>（v = (-1, 1)）
+                步数 <span className="text-[#16A34A]">b</span>（v = (-1, 1)）
               </span>
             }
             value={level2State.b}
@@ -467,10 +467,10 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
       id: 'level3',
       storageKey: 'ch1-3',
       badge: '脑洞关',
-      title: '冲破线性相关困局',
-      goal: '糟糕！u=(1,0.5) 和 v=(2,1) 指向完全同一条直线，不管怎么调 a、b 都碰不到线外的宝藏 (-1, 3)。在右侧画布拖拽绿色箭头 v 打破共线，再调步数拿到宝藏！',
-      hint: '先把画布上的绿色圆形手柄 v 拖离橙色虚线（比如拖到 (-1, 2) 或 (0, 2)），二维平面立即解锁！然后再调节 a 和 b 对准 (-1, 3)（如果 v=(0, 2)，则 a=-1, b=1.75 即可命中）。',
-      successText: '恭喜破局！你亲手把“线性相关”变成了“线性无关”，把 1 维轨道瞬间拓展成了整个 2 维平面！',
+      title: '打破共线困局',
+      goal: 'u 与 v 共线，只能沿橙色虚线移动。先拖走绿色 v 打破共线，再调步数到 (-1, 3)。',
+      hint: '把绿色 v 拖离橙色虚线（例如拖到 (0, 2)），再调 a=-1, b=1.75 即可命中。',
+      successText: '打破线性相关后，张成空间立刻从 1 维直线扩展为 2 维平面！',
       isSolved: l3Solved,
       onReset: () => setLevel3State(LEVEL3_INITIAL),
       controls: (
@@ -486,18 +486,18 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
             {l3Collinear ? (
               <>
                 <AlertTriangle className="h-4 w-4 shrink-0 text-[#D97706]" />
-                <span>当前状态：线性相关（被困在 1 维直线上，请拖拽绿色 v！）</span>
+                <span>线性相关：被困在 1 维直线上，请拖走绿色 v</span>
               </>
             ) : (
               <>
                 <Unlock className="h-4 w-4 shrink-0 text-[#16A34A]" />
-                <span>当前状态：线性无关（二维平面已解锁！调滑块抓宝藏）</span>
+                <span>线性无关：二维平面已解锁，调步数抵达目标</span>
               </>
             )}
           </div>
 
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-[#57534E]">当前距离宝藏 (-1, 3)</span>
+            <span className="font-bold text-[#57534E]">距离目标 (-1, 3)</span>
             <span
               className="rounded-full px-2.5 py-0.5 font-mono font-extrabold tabular-nums"
               style={{
@@ -512,7 +512,7 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
           <WarmSlider
             label={
               <span>
-                1 号线步数 <span className="text-[#E85D4A]">a</span>（固定 u = (1, 0.5)）
+                步数 <span className="text-[#E85D4A]">a</span>（u = (1, 0.5)）
               </span>
             }
             value={level3State.a}
@@ -525,7 +525,7 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
           <WarmSlider
             label={
               <span>
-                2 号线步数 <span className="text-[#16A34A]">b</span>（当前 v = ({fmtNum(level3State.v.x, 1)},{' '}
+                步数 <span className="text-[#16A34A]">b</span>（v = ({fmtNum(level3State.v.x, 1)},{' '}
                 {fmtNum(level3State.v.y, 1)})）
               </span>
             }
@@ -543,10 +543,10 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
 
   const canvasHint =
     mode === 'explore'
-      ? '拖拽红色 u 或绿色 v 的圆形手柄改变线路方向（自动轻吸附 0.5 网格）'
+      ? '拖拽红色 u 或绿色 v 改变基础方向'
       : mode === 'level3'
-        ? '直接拖拽绿色箭头 v 打破共线困局，再微调左侧步数滑块'
-        : '调节左侧 a、b 步数滑块，观察虚线折步路径如何拼出蓝色合成向量'
+        ? '先拖拽绿色 v 离开虚线，再调左侧滑块'
+        : '调左侧 a、b 滑块，观察虚线路径如何拼出 w'
 
   return (
     <ChapterLayout
@@ -560,13 +560,11 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
       metaphorIntro={
         <>
           <p>
-            把二维平面想象成一座大城市，红色箭头 <strong className="text-[#E85D4A]">u</strong>{' '}
-            和绿色箭头 <strong className="text-[#16A34A]">v</strong> 是两条基础地铁线路的“单步指令”。
+            沿红箭头 <strong className="text-[#E85D4A]">u</strong> 走 <strong>a</strong> 步、再沿绿箭头{' '}
+            <strong className="text-[#16A34A]">v</strong> 走 <strong>b</strong> 步，就拼出蓝色向量{' '}
+            <strong className="text-[#2563EB]">w</strong>。
           </p>
-          <p>
-            只要决定沿红线走 <strong>a</strong> 步、再换乘绿线走 <strong>b</strong> 步，就能拼接出蓝色终点{' '}
-            <strong className="text-[#2563EB]">w</strong>。但如果两条线路意外修在了同一条直线上，你就再也去不了线外的任何地方！
-          </p>
+          <p>试着把 u 和 v 拖成一条直线，看看能到达的区域会发生什么。</p>
         </>
       }
       exploreControls={
@@ -575,7 +573,7 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
             <WarmSlider
               label={
                 <span>
-                  沿 <span className="text-[#E85D4A]">u</span> 走的步数 a
+                  沿 <span className="text-[#E85D4A]">u</span> 的步数 a
                 </span>
               }
               value={exploreState.a}
@@ -591,7 +589,7 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
             <WarmSlider
               label={
                 <span>
-                  沿 <span className="text-[#16A34A]">v</span> 走的步数 b
+                  沿 <span className="text-[#16A34A]">v</span> 的步数 b
                 </span>
               }
               value={exploreState.b}
@@ -609,7 +607,7 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
           <div className="space-y-1.5 pt-1 border-t border-[#EFEAE0]">
             <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#8B857C]">
               <Compass className="h-3.5 w-3.5" />
-              <span>一键切换地铁线路预设</span>
+              <span>预设方向组合</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {EXPLORE_PRESETS.map((preset) => (
@@ -633,33 +631,30 @@ export const Ch1Vectors: React.FC<Ch1VectorsProps> = ({ onNavigate }) => {
         </div>
       }
       formulaContent={
-        <div className="space-y-2.5">
-          <p className="text-xs text-[#57534E]">
-            把两条基向量按倍数相加，称为<strong>线性组合（Linear Combination）</strong>：
+        <div className="space-y-2">
+          <p className="text-[#57534E]">
+            按倍数相加即为<strong>线性组合（Linear Combination）</strong>：
           </p>
           <MathFormula
             block
             tex="\textcolor{#2563EB}{\vec{w}} = a\textcolor{#E85D4A}{\vec{u}} + b\textcolor{#16A34A}{\vec{v}}"
           />
-          <p className="text-xs text-[#57534E]">当前画布实时数值代入：</p>
           <MathFormula block tex={liveTex} />
-          <div className="rounded-xl bg-[#FAF7F0] p-3 text-xs leading-relaxed text-[#57534E] space-y-1.5">
+          <div className="rounded-xl bg-[#FAF7F0] p-2.5 text-xs leading-relaxed text-[#57534E] space-y-1">
             <p>
               <Sparkles className="mr-1 inline h-3.5 w-3.5 text-[#D97706]" />
-              <strong>张成空间（Span）：</strong>所有可能的步数 <MathFormula tex="(a, b)" /> 能抵达的全部地点集合。
+              <strong>张成空间（Span）：</strong>所有 <MathFormula tex="(a, b)" /> 能抵达的全部点。
             </p>
             <p>
-              • 当 <MathFormula tex="\vec{u}, \vec{v}" /> 不共线（<strong>线性无关</strong>）时，它们张成整个二维平面；
-              <br />• 当它们共线（<strong>线性相关</strong>）时，其中一根只是另一根的“冗余翻倍”，张成空间塌缩成一条直线！
+              不共线（<strong>线性无关</strong>）→ 覆盖整个二维平面；共线（<strong>线性相关</strong>）→ 塌缩成一条直线。
             </p>
           </div>
         </div>
       }
       applicationNote={
         <p>
-          <strong>游戏摇杆位移合成</strong>（左右轴与前后轴的线性叠加）、屏幕像素的{' '}
-          <strong>RGB 色彩空间调色</strong>（用红绿蓝三根基向量混合出千万种颜色），以及全向轮
-          <strong>机器人平面导航</strong>，底层都在实时计算向量的线性组合。
+          <strong>游戏摇杆位移合成</strong>（左右与前后方向叠加）、屏幕{' '}
+          <strong>RGB 混色</strong>（用红绿蓝三基色组合出任意颜色）以及全向轮机器人导航，底层都是向量的线性组合。
         </p>
       }
       levels={levels}
